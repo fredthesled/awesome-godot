@@ -190,3 +190,59 @@ the rest of the scene as a callback or heightened game move would be.
   is him "showing restraint."
 - **Button:** The studio sprinklers suddenly go off over his head. Chip, ominously:
   *"...Someone questioned me."*
+
+---
+
+## Study List — Real Sketches (Base Reality + Character w/ a Ridiculous Belief)
+
+> Real, well-known sketches that model the form. Watch them (official YouTube
+> channels / Netflix), don't copy them — the goal is to analyze *why* they work.
+> Each is mapped to class vocabulary.
+
+### Classic / canonical
+
+- **Monty Python — "Dead Parrot."** Base reality: a customer returns to a pet shop.
+  Game: the shopkeeper insists the obviously-dead parrot is alive ("resting," "pining
+  for the fjords"). Study: purest voice-of-reason vs. unusual-character duel; heightening
+  is a *pattern* of escalating euphemisms for dead.
+- **Monty Python — "Argument Clinic."** Base reality: a man pays for an argument at a
+  clinic. Game: the pro believes an argument is just automatic contradiction. Study:
+  *framing the game* — the scene openly debates its own rules.
+- **Monty Python — "The Cheese Shop."** Base reality: a man wants cheese. Game: a cheese
+  shop with zero cheese, pretense maintained. Study: *if/then* — each named cheese is a
+  denied beat that heightens.
+
+### Character-driven belief
+
+- **Key & Peele — "Substitute Teacher."** Base reality: a sub takes attendance. Game:
+  Mr. Garvey is sure the kids mispronounce their own names to mess with him ("A-A-Ron").
+  Study: one unusual character, relentless *if/then* (every name a beat), textbook
+  *button*: "You done messed up, A-A-Ron."
+- **SNL — "More Cowbell."** Base reality: a '70s studio recording session. Game: the
+  producer believes the track needs "more cowbell." Study: how flat/believable the base
+  reality is before the reveal; Gene Frenkle buys in (*peas in a pod*).
+- **SNL — "Matt Foley: Van Down by the River."** Base reality: parents hire a
+  motivational speaker. Game: his catastrophic life supposedly qualifies him to inspire.
+  Study: *point of view* — self-image vs. reality.
+- **The Kids in the Hall — "Head Crusher."** Base reality: a man on a park bench. Game:
+  he believes he crushes people's heads by pinching his fingers. Study: a private
+  ridiculous belief driving *point of view*; no voice of reason needed.
+
+### Modern
+
+- **I Think You Should Leave — "Hot Dog Suit"** ("we're all trying to find the guy who
+  did this"). Base reality: a hot-dog car has crashed into a store. Game: the man in the
+  hot dog costume denies being the driver and rallies the crowd. Study: total commitment
+  to a transparent lie; recruiting everyone into *peas in a pod*.
+- **That Mitchell and Webb Look — "Are We the Baddies?"** Base reality: two WWII
+  soldiers. Game: one naively wonders, given the skulls on their caps, if they're the bad
+  guys. Study: belief-by-absence (moral obliviousness) subverting a straight base reality.
+- **Portlandia — "Put a Bird on It."** Base reality: two crafters in a gift shop. Game:
+  they believe adding a bird to anything makes it art. Study: *peas in a pod*, shared
+  ridiculous POV, no voice of reason.
+
+### Bonus (advanced pattern logic)
+
+- **Mr. Show — "Pre-Taped Call-In Show."** A call-in show taped in advance; the host
+  insists callers phone in about episodes that already aired. Study: playing out a
+  pattern / *if-then* to its breaking point.
