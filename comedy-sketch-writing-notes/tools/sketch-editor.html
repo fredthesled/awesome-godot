@@ -1,0 +1,583 @@
+<style>
+  :root{
+    color-scheme: light dark;
+    /* warm, chosen neutrals biased toward the amber accent */
+    --chrome-bg:#e9e5dc;
+    --draft-bg:#f1eee7;
+    --draft-ink:#2a2620;
+    --stage-bg:#fbfaf6;
+    --stage-ink:#1d1a15;
+    --ink:#211d17;
+    --muted:#6d675b;
+    --line:#d6d0c3;
+    --line-strong:#c3bbaa;
+    --accent:#a8611a;      /* deep amber for text/controls on light */
+    --accent-soft:#e8a33d; /* marquee amber */
+    --accent-ink:#ffffff;
+    --good:#3f7d54;
+    --warn:#b06a12;
+    --radius:9px;
+    --sh:0 1px 2px rgba(40,32,18,.06),0 8px 24px rgba(40,32,18,.06);
+    --mono-draft: ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+    --mono-stage: "Courier New",Courier,"Courier Prime",monospace;
+    --sans: system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --chrome-bg:#1a1611;
+      --draft-bg:#131009;
+      --draft-ink:#e6ddcb;
+      --stage-bg:#221d15;
+      --stage-ink:#ece5d6;
+      --ink:#ece5d6;
+      --muted:#9a9081;
+      --line:#332c21;
+      --line-strong:#463c2c;
+      --accent:#e8a33d;
+      --accent-soft:#f2b95c;
+      --accent-ink:#1a1206;
+      --good:#7bc08e;
+      --warn:#e6a54e;
+      --sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"]{
+    --chrome-bg:#e9e5dc;--draft-bg:#f1eee7;--draft-ink:#2a2620;--stage-bg:#fbfaf6;--stage-ink:#1d1a15;
+    --ink:#211d17;--muted:#6d675b;--line:#d6d0c3;--line-strong:#c3bbaa;
+    --accent:#a8611a;--accent-soft:#e8a33d;--accent-ink:#ffffff;--good:#3f7d54;--warn:#b06a12;
+    --sh:0 1px 2px rgba(40,32,18,.06),0 8px 24px rgba(40,32,18,.06);
+  }
+  :root[data-theme="dark"]{
+    --chrome-bg:#1a1611;--draft-bg:#131009;--draft-ink:#e6ddcb;--stage-bg:#221d15;--stage-ink:#ece5d6;
+    --ink:#ece5d6;--muted:#9a9081;--line:#332c21;--line-strong:#463c2c;
+    --accent:#e8a33d;--accent-soft:#f2b95c;--accent-ink:#1a1206;--good:#7bc08e;--warn:#e6a54e;
+    --sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--chrome-bg);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;overflow:hidden}
+  .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+  /* ---- Toolbar ---- */
+  .bar{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--chrome-bg);
+    border-bottom:1px solid var(--line);flex:0 0 auto}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .bulb{width:14px;height:14px;border-radius:50%;flex:0 0 auto;background:var(--accent-soft);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-soft) 28%,transparent),0 0 14px 2px color-mix(in srgb,var(--accent-soft) 55%,transparent)}
+  .wordmark{font-weight:650;letter-spacing:.2px;font-size:15px;white-space:nowrap}
+  .wordmark .sub{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;margin-left:2px}
+  .spacer{flex:1 1 auto}
+  .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+  button{font-family:var(--sans);font-size:12.5px;cursor:pointer;border-radius:8px;
+    border:1px solid var(--line-strong);background:transparent;color:var(--ink);
+    padding:7px 11px;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,transform .05s;white-space:nowrap}
+  button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button .k{font-family:var(--mono-draft);font-size:11px;color:var(--muted)}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  button.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+  button svg{width:15px;height:15px;flex:0 0 auto}
+  .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+
+  /* ---- Panes ---- */
+  .panes{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;min-height:0}
+  .pane{min-height:0;display:flex;flex-direction:column;position:relative}
+  .pane.draft{border-right:1px solid var(--line)}
+  .pane-label{position:absolute;top:10px;left:16px;z-index:2;font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);pointer-events:none;
+    background:color-mix(in srgb,var(--stage-bg) 78%,transparent);padding:2px 7px;border-radius:20px}
+  .draft .pane-label{background:color-mix(in srgb,var(--draft-bg) 78%,transparent)}
+
+  #editor{flex:1;width:100%;resize:none;border:0;outline:0;background:var(--draft-bg);color:var(--draft-ink);
+    font-family:var(--mono-draft);font-size:14px;line-height:1.65;padding:38px 20px 20px;tab-size:4}
+  #editor::placeholder{color:var(--muted)}
+
+  .stage-scroll{flex:1;overflow:auto;background:
+    linear-gradient(color-mix(in srgb,var(--stage-bg) 100%,transparent),var(--stage-bg));
+    padding:34px 0 60px}
+  .page{background:var(--stage-bg);color:var(--stage-ink);width:min(640px,92%);margin:0 auto;
+    padding:52px 60px 64px;box-shadow:var(--sh);border:1px solid var(--line);border-radius:3px;
+    font-family:var(--mono-stage);font-size:15px;line-height:1.5}
+  @media (prefers-color-scheme:dark){.stage-scroll{background:var(--draft-bg)}}
+  :root[data-theme="dark"] .stage-scroll{background:var(--draft-bg)}
+  :root[data-theme="light"] .stage-scroll{background:#efece4}
+
+  /* screenplay elements */
+  .sp-titlepage{text-align:center;padding:18px 0 40px;margin-bottom:26px;border-bottom:1px dashed var(--line-strong)}
+  .sp-title{font-size:19px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-wrap:balance}
+  .sp-meta{margin-top:14px;font-size:14px;color:var(--stage-ink)}
+  .sp-meta .lbl{color:var(--muted)}
+  .sp-scene{text-transform:uppercase;font-weight:700;margin:22px 0 8px;letter-spacing:.02em}
+  .sp-action{margin:0 0 12px;white-space:pre-wrap}
+  .sp-character{text-transform:uppercase;margin:12px 0 0;padding-left:2.2em;font-weight:700}
+  .sp-paren{padding-left:1.4em;color:var(--stage-ink);font-style:italic}
+  .sp-dialogue{margin:0 0 4px;padding-left:1.1em;padding-right:1.2em;white-space:pre-wrap}
+  .sp-transition{text-transform:uppercase;text-align:right;margin:14px 0;font-weight:700;letter-spacing:.02em}
+  .sp-centered{text-align:center;margin:12px 0}
+  .sp-empty{color:var(--muted);text-align:center;padding:40px 10px;font-family:var(--sans);font-style:italic}
+
+  /* ---- Status bar ---- */
+  .status{flex:0 0 auto;display:flex;align-items:center;gap:18px;padding:8px 16px;background:var(--chrome-bg);
+    border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .stat{display:flex;align-items:baseline;gap:6px}
+  .stat b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+  .status .spacer{flex:1}
+  .savehint{display:flex;align-items:center;gap:7px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--good)}
+
+  /* mobile tabs */
+  .tabs{display:none;gap:6px;margin-right:auto}
+  .tabs button{border-radius:20px;padding:6px 12px}
+  .tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+
+  @media (max-width:860px){
+    .panes{grid-template-columns:1fr}
+    .pane.draft{border-right:0;border-bottom:1px solid var(--line)}
+    .app[data-view="write"] .pane.stage{display:none}
+    .app[data-view="stage"] .pane.draft{display:none}
+    .tabs{display:flex}
+    .actions .label-txt{display:none}
+    .page{padding:40px 26px 48px}
+  }
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%) translateY(12px);
+    background:var(--ink);color:var(--chrome-bg);padding:10px 16px;border-radius:8px;font-size:13px;
+    box-shadow:var(--sh);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:88vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.show.act{pointer-events:auto}
+  .toast button{margin-left:12px;color:var(--accent-soft);border-color:transparent;background:transparent;padding:2px 4px;font-weight:600}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* print: only the stage */
+  @media print{
+    body{overflow:visible}
+    .bar,.status,.pane.draft,.pane-label,.toast{display:none!important}
+    .app,.panes,.pane.stage{display:block;height:auto;overflow:visible}
+    .stage-scroll{overflow:visible;padding:0;background:#fff}
+    .page{box-shadow:none;border:0;border-radius:0;width:100%;margin:0;padding:0;color:#000;font-size:12pt}
+    .sp-paren,.sp-dialogue,.sp-action,.sp-title,.sp-meta{color:#000}
+  }
+</style>
+
+<div class="app" id="app" data-view="write">
+  <header class="bar">
+    <div class="brand">
+      <span class="bulb" aria-hidden="true"></span>
+      <span class="wordmark">The Cue Card<span class="sub">Sketch editor</span></span>
+    </div>
+
+    <div class="tabs" role="group" aria-label="Mobile view">
+      <button id="tabWrite" aria-pressed="true">Write</button>
+      <button id="tabStage" aria-pressed="false">Stage</button>
+    </div>
+
+    <span class="spacer"></span>
+
+    <div class="actions">
+      <button id="btnClean" class="primary" title="Rewrite your draft into clean, consistent Fountain">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-6"/><path d="M14 4l6 6"/><path d="M13 3l8 8-9 9-4 1 1-4z"/></svg>
+        <span class="label-txt">Clean up</span>
+      </button>
+      <button id="btnCopy" title="Copy the script so you can paste it back to Claude to commit / upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        <span class="label-txt">Copy for Claude</span>
+      </button>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="btnDownload" title="Save the Fountain source as a .txt file (rename to .fountain)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span class="label-txt">Download</span>
+      </button>
+      <button id="btnPrint" title="Print the formatted script (Save as PDF)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="13" width="12" height="8"/><path d="M6 17H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/></svg>
+        <span class="label-txt">Print / PDF</span>
+      </button>
+      <span class="sep" aria-hidden="true"></span>
+      <button id="btnSample" title="Load a demo sketch">Sample</button>
+    </div>
+  </header>
+
+  <div class="panes">
+    <section class="pane draft">
+      <span class="pane-label">Draft · Fountain</span>
+      <textarea id="editor" spellcheck="true" autocomplete="off" autocapitalize="off"
+        placeholder="Write your sketch in Fountain…&#10;&#10;INT. PLACE - DAY&#10;&#10;NAME&#10;Their line of dialogue.&#10;&#10;(A character cue is just an ALL-CAPS line.)"></textarea>
+    </section>
+    <section class="pane stage">
+      <span class="pane-label">Stage · Formatted</span>
+      <div class="stage-scroll" id="stageScroll"><div class="page" id="stage"></div></div>
+    </section>
+  </div>
+
+  <footer class="status">
+    <span class="stat"><b id="stWords">0</b> words</span>
+    <span class="stat"><b id="stCast">0</b> cast</span>
+    <span class="stat">~<b id="stPages">0</b> pages</span>
+    <span class="stat">≈<b id="stMin">0</b> min</span>
+    <span class="spacer"></span>
+    <span class="savehint"><span class="dot" id="saveDot"></span><span id="saveTxt">Saved locally</span></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var editor = document.getElementById('editor');
+  var stage  = document.getElementById('stage');
+  var app    = document.getElementById('app');
+  var KEY = 'cuecard.sketch.v1';
+
+  var SAMPLE = [
+    "Title: The Onboarding",
+    "Author: You",
+    "",
+    "INT. DYNACORE OFFICE - DAY",
+    "",
+    "SARAH, an HR rep, leads GREG to an empty desk.",
+    "",
+    "SARAH",
+    "Welcome to Dynacore! Here's your desk, here's your laptop—",
+    "",
+    "GREG",
+    "(tearing up)",
+    "Thirty years. Thirty years at this desk. And now it's over.",
+    "",
+    "SARAH",
+    "Greg, you started today. It's 9:15.",
+    "",
+    "GREG",
+    "And what a ride it's been. Tell the guys in Accounting I'll miss the barbecues.",
+    "",
+    "SARAH",
+    "There's no Accounting barbecue.",
+    "",
+    "GREG",
+    "(a knowing wink)",
+    "There is if you know who to ask.",
+    "",
+    "CUT TO:"
+  ].join("\n");
+
+  var WELCOME = [
+    "Title: Untitled Sketch",
+    "Author: You",
+    "",
+    "INT. WRITERS' ROOM - NIGHT",
+    "",
+    "A blank page. Type over this. The right pane shows it as a real script.",
+    "",
+    "YOU",
+    "A character cue is just an ALL-CAPS line. The lines under it are dialogue.",
+    "",
+    "YOU",
+    "(parenthetical)",
+    "Wrap stage directions in parentheses on their own line.",
+    "",
+    "Anything that isn't a cue, a scene heading, or a transition is action.",
+    "",
+    "CUT TO:"
+  ].join("\n");
+
+  /* ---------- Fountain helpers ---------- */
+  var KNOWN_TRANS = {"FADE IN:":1,"FADE OUT":1,"FADE TO BLACK":1,"CUT TO":1,"SMASH CUT TO":1,
+    "MATCH CUT TO":1,"DISSOLVE TO":1,"BLACKOUT":1,"END OF SKETCH":1,"END OF SCENE":1,"THE END":1};
+
+  function isScene(t){
+    return /^(int|ext|est|int\.?\/ext\.?|i\/e)[\.\s]/i.test(t) || (t.charAt(0)==='.' && t.charAt(1)!=='.');
+  }
+  function isTransition(t){
+    if(t.charAt(0)==='>' && !/<\s*$/.test(t)) return true;
+    if(t !== t.toUpperCase()) return false;
+    if(/\bTO:$/.test(t)) return true;
+    var bare = t.replace(/[.:]+$/,'');
+    return !!KNOWN_TRANS[bare];
+  }
+  function stripCueParen(t){ return t.replace(/\s*\(.*?\)\s*$/,'').trim(); }
+  function isCue(t){
+    if(t.charAt(0)==='@') return true;
+    var core = stripCueParen(t);
+    if(!/[A-Za-z]/.test(core)) return false;
+    return core === core.toUpperCase();
+  }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function inline(s){
+    return esc(s)
+      .replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>')
+      .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g,'<em>$1</em>')
+      .replace(/_(.+?)_/g,'<u>$1</u>');
+  }
+
+  /* ---------- Render ---------- */
+  function render(src){
+    var cast = {}, castCount = 0;
+    // strip boneyard + notes for the formatted view
+    var clean = src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\[\[[\s\S]*?\]\]/g,'');
+    var lines = clean.replace(/\r\n?/g,'\n').split('\n');
+    var html = [], i = 0;
+
+    // title page: leading "Key: value" block
+    var tp = {};
+    if(lines.length && /^[A-Za-z][A-Za-z ]*:/.test(lines[0].trim())){
+      while(i < lines.length && lines[i].trim() !== ''){
+        var m = lines[i].match(/^([A-Za-z][A-Za-z ]*):\s*(.*)$/);
+        if(!m) break;
+        tp[m[1].trim().toLowerCase()] = m[2].trim();
+        i++;
+      }
+      while(i < lines.length && lines[i].trim()==='') i++;
+    }
+    if(tp.title){
+      var meta = [];
+      if(tp.credit || tp.author){
+        meta.push('<div class="sp-meta"><span class="lbl">'+esc(tp.credit||'written by')+'</span><br>'+esc(tp.author||'')+'</div>');
+      }
+      if(tp['draft date']||tp.date){
+        meta.push('<div class="sp-meta"><span class="lbl">'+esc(tp['draft date']||tp.date)+'</span></div>');
+      }
+      html.push('<div class="sp-titlepage"><div class="sp-title">'+esc(tp.title)+'</div>'+meta.join('')+'</div>');
+    }
+
+    function blank(k){ return k>=lines.length || lines[k].trim()===''; }
+
+    for(; i < lines.length; i++){
+      var raw = lines[i];
+      var t = raw.trim();
+      if(t===''){ continue; }
+
+      if(isScene(t)){
+        html.push('<div class="sp-scene">'+inline(t.charAt(0)==='.'?t.slice(1):t)+'</div>');
+        continue;
+      }
+      if(isTransition(t)){
+        var tt = t.charAt(0)==='>' ? t.slice(1).trim() : t;
+        html.push('<div class="sp-transition">'+inline(tt)+'</div>');
+        continue;
+      }
+      if(/^>.*<$/.test(t)){
+        html.push('<div class="sp-centered">'+inline(t.replace(/^>|<$/g,'').trim())+'</div>');
+        continue;
+      }
+      // character cue: preceded by blank, followed by non-blank, all caps (or @forced)
+      var prevBlank = (i===0)||blank(i-1);
+      if(prevBlank && !blank(i+1) && isCue(t)){
+        var name = t.charAt(0)==='@' ? t.slice(1).trim() : t;
+        var key = stripCueParen(name).toUpperCase();
+        if(key && !cast[key]){ cast[key]=1; castCount++; }
+        html.push('<div class="sp-character">'+inline(name)+'</div>');
+        // consume the dialogue block
+        var j = i+1;
+        while(j < lines.length && lines[j].trim() !== ''){
+          var d = lines[j].trim();
+          if(/^\(.*\)$/.test(d)) html.push('<div class="sp-paren">'+inline(d)+'</div>');
+          else html.push('<div class="sp-dialogue">'+inline(d)+'</div>');
+          j++;
+        }
+        i = j;
+        continue;
+      }
+      // action (gather consecutive non-blank action lines into one block)
+      var buf=[raw.replace(/^!/,'')];
+      var k=i+1;
+      while(k<lines.length && lines[k].trim()!=='' &&
+            !isScene(lines[k].trim()) && !isTransition(lines[k].trim()) &&
+            !( blank(k-1) && !blank(k+1) && isCue(lines[k].trim()) )){
+        buf.push(lines[k].replace(/^!/,'')); k++;
+      }
+      i=k-1;
+      html.push('<div class="sp-action">'+buf.map(inline).join('<br>')+'</div>');
+    }
+
+    var body = html.join('');
+    if(!body.trim()) body = '<div class="sp-empty">Your formatted script will appear here as you write.</div>';
+    stage.innerHTML = body;
+    return { cast: castCount, words: countWords(clean) };
+  }
+
+  function countWords(s){
+    // drop title-page keys before counting
+    var body = s.replace(/^([A-Za-z][A-Za-z ]*:.*\n?)+\n/,'');
+    var m = body.replace(/[()\[\]*_>.<]/g,' ').match(/[A-Za-z0-9'’-]+/g);
+    return m ? m.length : 0;
+  }
+
+  /* ---------- Clean up (rule-based normaliser) ---------- */
+  function cleanup(src){
+    var lines = src.replace(/\r\n?/g,'\n').split('\n').map(function(l){ return l.replace(/\s+$/,''); });
+    // left-trim stray indentation (sketches never use forced indents)
+    lines = lines.map(function(l){ return l.replace(/^[ \t]+/,''); });
+
+    var out=[];
+    for(var i=0;i<lines.length;i++){
+      var t=lines[i];
+      var tr=t.trim();
+      var prevBlank = out.length===0 || out[out.length-1].trim()==='';
+      var nextBlank = (i+1>=lines.length) || lines[i+1].trim()==='';
+
+      if(tr===''){ out.push(''); continue; }
+
+      if(isScene(tr)){
+        if(!prevBlank) out.push('');
+        out.push(tr.charAt(0)==='.'? tr : tr.toUpperCase());
+        continue;
+      }
+      if(isTransition(tr)){
+        if(!prevBlank) out.push('');
+        out.push(tr.charAt(0)==='>'? tr : tr.toUpperCase());
+        continue;
+      }
+      // probable character cue → uppercase it, ensure a blank line before
+      if(prevBlank && !nextBlank && looksLikeCue(tr)){
+        out.push(tr.charAt(0)==='@'? tr.slice(1).trim().toUpperCase() : tr.toUpperCase());
+        continue;
+      }
+      out.push(t);
+    }
+    // collapse 3+ blank lines to a single blank line
+    var res=[], blanks=0;
+    for(var q=0;q<out.length;q++){
+      if(out[q].trim()===''){ blanks++; if(blanks<=1) res.push(''); }
+      else { blanks=0; res.push(out[q]); }
+    }
+    // trim leading/trailing blanks
+    while(res.length && res[0].trim()==='') res.shift();
+    while(res.length && res[res.length-1].trim()==='') res.pop();
+    return res.join('\n')+'\n';
+  }
+  function looksLikeCue(t){
+    if(isScene(t)||isTransition(t)) return false;
+    if(t.charAt(0)==='@') return true;
+    var core=stripCueParen(t);
+    if(!/[A-Za-z]/.test(core)) return false;
+    if(/[.!?]$/.test(core) && !/\b[A-Z]\.$/.test(core)) return false; // reads like a sentence
+    if(core.length>34) return false;
+    var words=core.split(/\s+/);
+    if(words.length>4) return false;
+    return true;
+  }
+
+  /* ---------- stats / persistence ---------- */
+  var stW=document.getElementById('stWords'),stC=document.getElementById('stCast'),
+      stP=document.getElementById('stPages'),stM=document.getElementById('stMin'),
+      saveTxt=document.getElementById('saveTxt'),saveDot=document.getElementById('saveDot');
+  var saveT;
+  function update(){
+    var src=editor.value;
+    var r=render(src);
+    stW.textContent=r.words;
+    stC.textContent=r.cast;
+    var pages = r.words? Math.max(1,Math.round(r.words/190)) : 0;
+    stP.textContent=pages; stM.textContent=pages;
+    saveTxt.textContent='Saving…'; saveDot.style.background='var(--warn)';
+    clearTimeout(saveT);
+    saveT=setTimeout(function(){
+      try{ localStorage.setItem(KEY,src); }catch(e){}
+      saveTxt.textContent='Saved locally'; saveDot.style.background='var(--good)';
+    },500);
+  }
+  editor.addEventListener('input',update);
+
+  /* scroll sync (proportional, draft -> stage) */
+  var scroll=document.getElementById('stageScroll');
+  editor.addEventListener('scroll',function(){
+    var max=editor.scrollHeight-editor.clientHeight;
+    if(max<=0) return;
+    var r=editor.scrollTop/max;
+    scroll.scrollTop=r*(scroll.scrollHeight-scroll.clientHeight);
+  });
+
+  /* ---------- toast ---------- */
+  var toast=document.getElementById('toast'),toastT;
+  function showToast(msg,actionLabel,actionFn){
+    toast.innerHTML='';
+    toast.appendChild(document.createTextNode(msg));
+    toast.classList.toggle('act',!!actionLabel);
+    if(actionLabel){
+      var b=document.createElement('button');
+      b.textContent=actionLabel;
+      b.onclick=function(){ actionFn&&actionFn(); hideToast(); };
+      toast.appendChild(b);
+    }
+    toast.classList.add('show');
+    clearTimeout(toastT);
+    toastT=setTimeout(hideToast, actionLabel?6000:2200);
+  }
+  function hideToast(){ toast.classList.remove('show'); }
+
+  /* ---------- actions ---------- */
+  var undoStack=null;
+  document.getElementById('btnClean').addEventListener('click',function(){
+    undoStack=editor.value;
+    var cleaned=cleanup(editor.value);
+    if(cleaned===editor.value){ showToast('Already clean — nothing to fix.'); return; }
+    editor.value=cleaned; update();
+    showToast('Formatting cleaned up.','Undo',function(){
+      if(undoStack!=null){ editor.value=undoStack; update(); }
+    });
+  });
+
+  document.getElementById('btnCopy').addEventListener('click',function(){
+    var text=editor.value;
+    function ok(){ showToast('Copied. Paste it back to Claude to commit / upload.'); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok,fallback);
+    } else fallback();
+    function fallback(){
+      editor.focus(); editor.select();
+      try{ document.execCommand('copy'); ok(); }
+      catch(e){ showToast('Press ⌘/Ctrl+C to copy the selected script.'); }
+    }
+  });
+
+  document.getElementById('btnDownload').addEventListener('click',function(){
+    var name=(getTitle()||'sketch').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'sketch';
+    var data=editor.value;
+    if(window.claude && window.claude.downloads){
+      window.claude.downloads.save({filename:name+'.txt',data:data}).then(function(){
+        showToast('Saved '+name+'.txt — rename to .fountain.');
+      },function(err){
+        var code=err&&err.code;
+        if(code==='declined') return;
+        showToast('Couldn’t save here. Use “Copy for Claude” instead.');
+      });
+    } else {
+      showToast('Download unavailable here — use “Copy for Claude”.');
+    }
+  });
+
+  document.getElementById('btnPrint').addEventListener('click',function(){ window.print(); });
+
+  document.getElementById('btnSample').addEventListener('click',function(){
+    if(editor.value.trim() && editor.value!==WELCOME &&
+       !confirm('Replace the current draft with the sample sketch?')) return;
+    editor.value=SAMPLE; update(); editor.scrollTop=0;
+    showToast('Loaded the sample sketch.');
+  });
+
+  function getTitle(){
+    var m=editor.value.match(/^title:\s*(.+)$/im);
+    return m? m[1].trim() : '';
+  }
+
+  /* ---------- mobile tabs ---------- */
+  var tw=document.getElementById('tabWrite'),ts=document.getElementById('tabStage');
+  tw.addEventListener('click',function(){ app.setAttribute('data-view','write');
+    tw.setAttribute('aria-pressed','true'); ts.setAttribute('aria-pressed','false'); });
+  ts.addEventListener('click',function(){ app.setAttribute('data-view','stage');
+    ts.setAttribute('aria-pressed','true'); tw.setAttribute('aria-pressed','false'); update(); });
+
+  /* ---------- boot ---------- */
+  var saved='';
+  try{ saved=localStorage.getItem(KEY)||''; }catch(e){}
+  editor.value = saved || WELCOME;
+  update();
+})();
+</script>
