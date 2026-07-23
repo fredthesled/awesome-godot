@@ -69,3 +69,124 @@ laugh, so the scene doesn't just fizzle out. It is often a callback to something
 in the scene or an ultimate heightening of the game of the scene. Sometimes it's
 something unexpected and a little out of left field that isn't as obviously related to
 the rest of the scene as a callback or heightened game move would be.
+
+---
+
+## Example Sketches — Unusual Character with a Ridiculous Belief
+
+> Practice/reference examples. Each establishes a base reality quickly (who/what/where),
+> then reveals one character operating on a ridiculous belief (the game). Labeled with
+> class vocabulary. Structure to steal: 2–3 lines of flat, recognizable base reality →
+> the character states the absurd belief with total sincerity → a voice of reason pokes
+> it → the belief holds and expands via "if/then." The comedy is in the character's
+> commitment, never in winking at the joke.
+
+### 1. "The Onboarding"
+
+- **Base reality (who/what/where):** HR rep giving a new hire his first-day desk tour at
+  a normal corporate office.
+- **The game (ridiculous belief):** Greg believes he has worked here for 30 years and is
+  retiring *today*.
+
+> **HR:** Welcome to Dynacore! I'm Sarah — here's your desk, here's your laptop —
+> **GREG:** *(tearing up)* Thirty years. Thirty years at this desk. And now it's over.
+> **HR:** I'm sorry?
+> **GREG:** Don't apologize, Sarah. We knew this day would come. *(takes down a photo that isn't there)* Goodbye, little desk.
+> **HR:** Greg, you started today. It's 9:15.
+> **GREG:** And what a ride it's been. Tell the guys in Accounting I'll miss the barbecues.
+
+- **If/Then heightening:** If he's retiring → he demands a full pension (for four hours
+  worked). If he has 30 years of memories → he grieves coworkers who don't exist ("Big
+  Danny, gone too soon").
+- **Button:** IT shows up to set up his email; Greg assumes it's his surprise retirement
+  party. *"You shouldn't have."*
+
+### 2. "Fresh Catch"
+
+- **Base reality:** Upscale seafood restaurant; a waiter presents the special to a couple.
+- **The game:** The waiter believes the fish personally, by name, requested to be eaten by
+  *this specific customer*.
+
+> **WAITER:** Tonight's special is the branzino, caught this morning off the coast —
+> **DINER:** Sounds great, I'll do that.
+> **WAITER:** *(beaming)* He'll be *thrilled.* This is all he ever wanted.
+> **DINER:** ...The fish?
+> **WAITER:** Gerald. He asked for you by name. Table nine, he said. "The gentleman in the quarter-zip."
+> **DINER:** How would a fish —
+> **WAITER:** We don't question Gerald's dream. We honor it.
+
+- **Voice of Reason:** The diner's date tries to just order a salad. **WAITER:** *"The
+  salad did not consent."*
+- **Button:** The check arrives signed *"with love, Gerald."*
+
+### 3. "The Spot"
+
+- **Base reality:** A gym; a guy asks a stranger to spot him on the bench press.
+- **The game:** The stranger believes he is literally this man's guardian angel, and this
+  is the sacred moment their paths finally cross.
+
+> **JON:** Hey man, can you spot me? Just a couple reps.
+> **MIKE:** *(gravely)* I have been waiting my entire existence for you to ask me that.
+> **JON:** ...Cool. So just help if I get stuck —
+> **MIKE:** I am your guardian angel, Jonathan. Assigned at birth. This bench is where we finally meet.
+> **JON:** I didn't tell you my name.
+> **MIKE:** I've been to all your birthdays. I cried at the seventh one.
+
+- **If/Then:** If he's watched everything → he's furious about Jon's life choices
+  ("*Brittany?* Really?") and uses private memories as spotting encouragement.
+- **Button:** Jon racks the weight, says thanks; Mike lies down on the next bench: *"My
+  work here is done"* — and waits for his next assignment.
+
+### 4. "Book Club"
+
+- **Base reality:** A suburban living-room book club discussing this month's novel.
+- **The game:** Diane believes she secretly wrote every book ever published, under every
+  pen name.
+
+> **HOST:** So — thoughts on the new Colleen Hoover?
+> **DIANE:** Oh, I loved *writing* it.
+> **HOST:** Reading it?
+> **DIANE:** Writing it. "Colleen Hoover" is one of mine. So is "Tolstoy." So is the phone book.
+> **HOST:** Diane, you work at the Verizon store.
+> **DIANE:** A cover. Even I need to unwind from having written literally everything.
+
+- **If/Then:** If she wrote everything → she takes any criticism personally, and she's in a
+  bitter royalties feud *with herself*.
+- **Button:** Someone mentions the snack sign-up sheet. Diane, quietly: *"Also mine."*
+
+### 5. "Deliberations"
+
+- **Base reality:** A jury deliberation room; twelve jurors sitting down to reach a
+  verdict.
+- **The game:** Rick believes the whole thing is an elaborate surprise party for him and
+  keeps waiting for the reveal.
+
+> **FOREMAN:** Okay, let's take an initial vote on the charges —
+> **RICK:** *(grinning)* Okay, okay — when does it start?
+> **FOREMAN:** When does *what* start?
+> **RICK:** My party! Twelve people, a locked room, nobody'll say why I'm here. I get it. Very elaborate.
+> **FOREMAN:** Rick, a man is on trial for tax fraud.
+> **RICK:** *(delighted)* Is the man in on it? Hi, man! *(waves at nothing)* So thoughtful.
+
+- **If/Then:** If it's his party → every exhibit of evidence is a "gift," and he keeps
+  "protecting the surprise" for everyone else.
+- **Button:** Verdict read — "Guilty." Rick, wiping away happy tears: *"Guilty of throwing
+  the best party ever."*
+
+### 6. "And Now, the Weather"
+
+- **Base reality:** A local-TV morning news desk; the anchor tosses to the weatherman.
+- **The game:** Chip believes he personally *controls* the weather and is just being modest
+  about it.
+
+> **ANCHOR:** And now to Chip with the weather. Chip?
+> **CHIP:** Thanks, Karen. Big day ahead — because I decided it would be.
+> **ANCHOR:** The... forecast?
+> **CHIP:** "Forecast" implies guessing, Karen. I don't guess. I authorize. Tuesday? Sunny. You're welcome.
+> **ANCHOR:** Chip, you read a map.
+> **CHIP:** *(softly)* I draw the map.
+
+- **If/Then:** If he controls it → he holds grudges via drizzle, and every natural disaster
+  is him "showing restraint."
+- **Button:** The studio sprinklers suddenly go off over his head. Chip, ominously:
+  *"...Someone questioned me."*
