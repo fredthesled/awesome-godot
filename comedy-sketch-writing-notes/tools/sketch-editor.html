@@ -179,14 +179,35 @@
 
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-  /* print: only the stage */
+  /* print: proper US screenplay format — "Save as PDF" in the print dialog */
   @media print{
+    @page{ size: letter; margin: 1in 1in 1in 1.5in; }
+    html,body{background:#fff}
     body{overflow:visible}
     .bar,.status,.pane.draft,.pane-label,.toast{display:none!important}
-    .app,.panes,.pane.stage{display:block;height:auto;overflow:visible}
+    .app,.panes{display:block;height:auto;overflow:visible}
+    /* always print the formatted Stage, whatever view the screen is in */
+    .pane.stage{display:block!important}
     .stage-scroll{overflow:visible;padding:0;background:#fff}
-    .page{box-shadow:none;border:0;border-radius:0;width:100%;margin:0;padding:0;color:#000;font-size:12pt}
-    .sp-paren,.sp-dialogue,.sp-action,.sp-title,.sp-meta{color:#000}
+    .page{box-shadow:none;border:0;border-radius:0;width:100%;max-width:6in;margin:0;padding:0;
+      color:#000;background:#fff;font-family:"Courier New",Courier,monospace;font-size:12pt;line-height:1}
+
+    /* title page on its own sheet, roughly centered */
+    .sp-titlepage{border:0;margin:0;padding:0;text-align:center;
+      height:8.5in;display:flex;flex-direction:column;justify-content:center;gap:.5in;
+      page-break-after:always;break-after:page}
+    .sp-title{font-size:12pt;font-weight:400;text-transform:uppercase;letter-spacing:0}
+    .sp-meta{font-size:12pt;color:#000;margin:0}
+    .sp-meta .lbl{color:#000}
+
+    /* standard element indents, measured from the 1.5in left margin */
+    .sp-scene{font-weight:400;text-transform:uppercase;margin:1em 0;break-after:avoid}
+    .sp-action{margin:0 0 1em;max-width:6in;white-space:pre-wrap}
+    .sp-character{margin:1em 0 0;padding-left:2in;text-transform:uppercase;font-weight:400;break-after:avoid}
+    .sp-paren{padding-left:1.5in;max-width:3.5in;font-style:normal;color:#000;break-inside:avoid}
+    .sp-dialogue{margin:0;padding-left:1in;padding-right:1.5in;color:#000;break-inside:avoid}
+    .sp-transition{text-align:right;text-transform:uppercase;font-weight:400;margin:1em 0}
+    .sp-centered{text-align:center;margin:1em 0}
   }
 </style>
 
@@ -214,6 +235,11 @@
         <span class="label-txt">Copy for Claude</span>
       </button>
       <span class="sep" aria-hidden="true"></span>
+      <button id="btnOpen" aria-label="Open a script file" title="Open a .fountain or .txt file from this device or Google Drive">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span class="label-txt">Open</span>
+      </button>
+      <input type="file" id="fileInput" accept=".fountain,.txt,.spmd,text/plain" style="display:none" aria-hidden="true">
       <button id="btnDownload" aria-label="Download script file" title="Save the Fountain source as a .txt file (rename to .fountain)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
         <span class="label-txt">Download</span>
@@ -739,7 +765,32 @@ THE END.
     }
   });
 
-  document.getElementById('btnPrint').addEventListener('click',function(){ window.print(); });
+  document.getElementById('btnPrint').addEventListener('click',function(){
+    // make sure the Stage content is freshly rendered before printing
+    update();
+    window.print();
+  });
+
+  /* ---------- open a file (device or Drive via the system picker) ---------- */
+  var fileInput=document.getElementById('fileInput');
+  document.getElementById('btnOpen').addEventListener('click',function(){
+    if(editor.value.trim() && editor.value!==WELCOME && editor.value!==ONE_NOTE &&
+       !confirm('Opening a file will replace the current draft. Continue?')) return;
+    fileInput.value='';
+    fileInput.click();
+  });
+  fileInput.addEventListener('change',function(){
+    var f=fileInput.files && fileInput.files[0];
+    if(!f) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      editor.value=String(reader.result||'');
+      update(); editor.scrollTop=0;
+      showToast('Opened '+f.name+'.');
+    };
+    reader.onerror=function(){ showToast('Couldn’t read that file.'); };
+    reader.readAsText(f);
+  });
 
   document.getElementById('btnSample').addEventListener('click',function(){
     if(editor.value.trim() && editor.value!==WELCOME &&
