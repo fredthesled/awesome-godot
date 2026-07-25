@@ -143,6 +143,30 @@
     .tabs{display:flex}
     .actions .label-txt{display:none}
     .page{padding:40px 26px 48px}
+
+    /* two-row toolbar: brand + view toggle up top, action icons below */
+    .bar{flex-wrap:wrap;gap:8px 10px;padding:9px 12px}
+    .wordmark .sub{display:none}
+    .brand{flex:1 1 auto;min-width:0}
+    .spacer{display:none}
+    .tabs{order:0;flex:0 0 auto;margin-right:0}
+    .tabs button{padding:9px 18px;font-size:13px;min-height:40px}
+    .actions{order:1;width:100%;justify-content:space-between;gap:6px}
+    .sep{display:none}
+    .actions button{flex:1 1 0;justify-content:center;min-height:44px;padding:10px 8px}
+
+    /* 16px stops iOS from zooming the page when the field is focused */
+    #editor{font-size:16px;line-height:1.6;padding:34px 16px 18px}
+    .stage-scroll{padding:22px 0 48px}
+
+    .status{flex-wrap:wrap;gap:8px 14px;font-size:11px;padding:8px 12px}
+    .stat.min{display:none}
+  }
+
+  @media (max-width:560px){
+    .page{padding:26px 18px 36px;width:94%}
+    .wordmark{font-size:14px}
+    .actions button svg{width:17px;height:17px}
   }
 
   /* toast */
@@ -181,25 +205,28 @@
     <span class="spacer"></span>
 
     <div class="actions">
-      <button id="btnClean" class="primary" title="Rewrite your draft into clean, consistent Fountain">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-6"/><path d="M14 4l6 6"/><path d="M13 3l8 8-9 9-4 1 1-4z"/></svg>
+      <button id="btnClean" class="primary" aria-label="Clean up formatting" title="Rewrite your draft into clean, consistent Fountain">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l6-6"/><path d="M14 4l6 6"/><path d="M13 3l8 8-9 9-4 1 1-4z"/></svg>
         <span class="label-txt">Clean up</span>
       </button>
-      <button id="btnCopy" title="Copy the script so you can paste it back to Claude to commit / upload">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+      <button id="btnCopy" aria-label="Copy script for Claude" title="Copy the script so you can paste it back to Claude to commit / upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
         <span class="label-txt">Copy for Claude</span>
       </button>
       <span class="sep" aria-hidden="true"></span>
-      <button id="btnDownload" title="Save the Fountain source as a .txt file (rename to .fountain)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
+      <button id="btnDownload" aria-label="Download script file" title="Save the Fountain source as a .txt file (rename to .fountain)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
         <span class="label-txt">Download</span>
       </button>
-      <button id="btnPrint" title="Print the formatted script (Save as PDF)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="6" y="13" width="12" height="8"/><path d="M6 17H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/></svg>
+      <button id="btnPrint" aria-label="Print or save as PDF" title="Print the formatted script (Save as PDF)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="13" width="12" height="8"/><path d="M6 17H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/></svg>
         <span class="label-txt">Print / PDF</span>
       </button>
       <span class="sep" aria-hidden="true"></span>
-      <button id="btnSample" title="Load a demo sketch">Sample</button>
+      <button id="btnSample" aria-label="Load a demo sketch" title="Load a demo sketch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+        <span class="label-txt">Sample</span>
+      </button>
     </div>
   </header>
 
@@ -219,7 +246,7 @@
     <span class="stat"><b id="stWords">0</b> words</span>
     <span class="stat"><b id="stCast">0</b> cast</span>
     <span class="stat">~<b id="stPages">0</b> pages</span>
-    <span class="stat">≈<b id="stMin">0</b> min</span>
+    <span class="stat min">≈<b id="stMin">0</b> min</span>
     <span class="spacer"></span>
     <span class="savehint"><span class="dot" id="saveDot"></span><span id="saveTxt">Saved locally</span></span>
   </footer>
