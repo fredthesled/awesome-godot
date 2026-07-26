@@ -244,6 +244,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
         <span class="label-txt">Download</span>
       </button>
+      <button id="btnSaveAs" style="display:none" aria-label="Save as a new file" title="Save as a new file — pick a location (Google Drive or device)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+        <span class="label-txt">Save As</span>
+      </button>
       <button id="btnPrint" aria-label="Print or save as PDF" title="Print the formatted script (Save as PDF)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="13" width="12" height="8"/><path d="M6 17H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/></svg>
         <span class="label-txt">Print / PDF</span>
@@ -273,6 +277,7 @@
     <span class="stat"><b id="stCast">0</b> cast</span>
     <span class="stat">~<b id="stPages">0</b> pages</span>
     <span class="stat min">≈<b id="stMin">0</b> min</span>
+    <span class="stat" id="stFileWrap" style="display:none"><b id="stFileName">—</b><span id="stDirty" style="color:var(--warn)"></span></span>
     <span class="spacer"></span>
     <span class="savehint"><span class="dot" id="saveDot"></span><span id="saveTxt">Saved locally</span></span>
   </footer>
@@ -287,6 +292,9 @@
   var stage  = document.getElementById('stage');
   var app    = document.getElementById('app');
   var KEY = 'cuecard.sketch.v2';
+  var NATIVE = typeof AndroidBridge !== 'undefined';
+  var boundName = '';   // file we're bound to (app mode)
+  var dirty = false;
 
   var SAMPLE = [
     "Title: The Onboarding",
@@ -739,6 +747,7 @@ THE END.
   document.getElementById('btnCopy').addEventListener('click',function(){
     var text=editor.value;
     function ok(){ showToast('Copied. Paste it back to Claude to commit / upload.'); }
+    if(NATIVE && AndroidBridge.copyToClipboard){ AndroidBridge.copyToClipboard(text); ok(); return; }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(ok,fallback);
     } else fallback();
@@ -749,9 +758,13 @@ THE END.
     }
   });
 
+  function slugName(){
+    return ((getTitle()||'sketch').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'sketch');
+  }
   document.getElementById('btnDownload').addEventListener('click',function(){
-    var name=(getTitle()||'sketch').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'sketch';
+    var name=slugName();
     var data=editor.value;
+    if(NATIVE){ AndroidBridge.save(name+'.fountain', data); return; }
     if(window.claude && window.claude.downloads){
       window.claude.downloads.save({filename:name+'.txt',data:data}).then(function(){
         showToast('Saved '+name+'.txt — rename to .fountain.');
@@ -768,7 +781,13 @@ THE END.
   document.getElementById('btnPrint').addEventListener('click',function(){
     // make sure the Stage content is freshly rendered before printing
     update();
+    if(NATIVE){ AndroidBridge.exportPdf(getTitle()||'Sketch'); return; }
     window.print();
+  });
+
+  document.getElementById('btnSaveAs').addEventListener('click',function(){
+    if(!NATIVE) return;
+    AndroidBridge.saveAs(slugName()+'.fountain', editor.value);
   });
 
   /* ---------- open a file (device or Drive via the system picker) ---------- */
@@ -776,6 +795,7 @@ THE END.
   document.getElementById('btnOpen').addEventListener('click',function(){
     if(editor.value.trim() && editor.value!==WELCOME && editor.value!==ONE_NOTE &&
        !confirm('Opening a file will replace the current draft. Continue?')) return;
+    if(NATIVE){ AndroidBridge.openDocument(); return; }
     fileInput.value='';
     fileInput.click();
   });
@@ -811,10 +831,50 @@ THE END.
   ts.addEventListener('click',function(){ app.setAttribute('data-view','stage');
     ts.setAttribute('aria-pressed','true'); tw.setAttribute('aria-pressed','false'); update(); });
 
+  /* ---------- native (Android app) integration ---------- */
+  function fromB64(s){ try{ return decodeURIComponent(escape(atob(s))); }catch(e){ try{ return atob(s); }catch(e2){ return ''; } } }
+  function renderFileChip(){
+    var w=document.getElementById('stFileWrap');
+    if(!NATIVE || !boundName){ w.style.display='none'; return; }
+    w.style.display='flex';
+    document.getElementById('stFileName').textContent=boundName;
+    document.getElementById('stDirty').textContent = dirty? ' • edited' : '';
+  }
+  function setFile(name){ boundName=name||''; renderFileChip(); }
+  function markClean(){ dirty=false; renderFileChip(); }
+  if(NATIVE){
+    editor.addEventListener('input',function(){ if(!dirty){ dirty=true; renderFileChip(); } });
+  }
+  window.CueCardNative = {
+    onFileOpened:function(n,c){
+      editor.value=fromB64(c); update(); editor.scrollTop=0;
+      setFile(fromB64(n)); markClean();
+      showToast('Opened '+boundName+'.');
+    },
+    onBound:function(n){
+      setFile(fromB64(n));
+      showToast('Save writes back to '+boundName+'.');
+    },
+    onSaved:function(n){
+      setFile(fromB64(n)); markClean();
+      showToast('Saved '+boundName+'.');
+    },
+    onError:function(m){ showToast(fromB64(m)); }
+  };
+
   /* ---------- boot ---------- */
   var saved='';
   try{ saved=localStorage.getItem(KEY)||''; }catch(e){}
   editor.value = saved || ONE_NOTE;
   update();
+  if(NATIVE){
+    document.querySelector('#btnDownload .label-txt').textContent='Save';
+    var dl=document.getElementById('btnDownload');
+    dl.title='Save to the current file (or pick where to save — Google Drive or device)';
+    dl.setAttribute('aria-label','Save');
+    document.getElementById('btnSaveAs').style.display='';
+    document.getElementById('saveTxt').textContent='Draft kept on device';
+    try{ AndroidBridge.restoreLast(saved? 1 : 0); }catch(e){}
+  }
 })();
 </script>
