@@ -114,9 +114,9 @@
   .sp-meta .lbl{color:var(--muted)}
   .sp-scene{text-transform:uppercase;font-weight:700;margin:22px 0 8px;letter-spacing:.02em}
   .sp-action{margin:0 0 12px;white-space:pre-wrap}
-  .sp-character{text-transform:uppercase;margin:12px 0 0;padding-left:2.2em;font-weight:700}
-  .sp-paren{padding-left:1.4em;color:var(--stage-ink);font-style:italic}
-  .sp-dialogue{margin:0 0 4px;padding-left:1.1em;padding-right:1.2em;white-space:pre-wrap}
+  .sp-character{text-transform:uppercase;width:62%;margin:14px auto 0;text-align:center;font-weight:700}
+  .sp-paren{width:46%;margin:0 auto;text-align:center;color:var(--stage-ink);font-style:italic}
+  .sp-dialogue{width:62%;margin:0 auto 4px;text-align:left;white-space:pre-wrap}
   .sp-transition{text-transform:uppercase;text-align:right;margin:14px 0;font-weight:700;letter-spacing:.02em}
   .sp-centered{text-align:center;margin:12px 0}
   .sp-empty{color:var(--muted);text-align:center;padding:40px 10px;font-family:var(--sans);font-style:italic}
@@ -167,6 +167,9 @@
     .page{padding:26px 18px 36px;width:94%}
     .wordmark{font-size:14px}
     .actions button svg{width:17px;height:17px}
+    .sp-character{width:84%}
+    .sp-dialogue{width:84%}
+    .sp-paren{width:68%}
   }
 
   /* toast */
@@ -781,7 +784,17 @@ THE END.
   document.getElementById('btnPrint').addEventListener('click',function(){
     // make sure the Stage content is freshly rendered before printing
     update();
-    if(NATIVE){ AndroidBridge.exportPdf(getTitle()||'Sketch'); return; }
+    if(NATIVE){
+      // generate a true screenplay PDF and save it via the system picker
+      try{
+        if(AndroidBridge.savePdf){
+          AndroidBridge.savePdf(slugName()+'.pdf', btoa(PDF.make(editor.value)));
+          return;
+        }
+      }catch(e){ /* fall back to the system print dialog */ }
+      AndroidBridge.exportPdf(getTitle()||'Sketch');
+      return;
+    }
     window.print();
   });
 
@@ -831,6 +844,174 @@ THE END.
   ts.addEventListener('click',function(){ app.setAttribute('data-view','stage');
     ts.setAttribute('aria-pressed','true'); tw.setAttribute('aria-pressed','false'); update(); });
 
+  /* ---------- screenplay PDF generator ---------- */
+  // Courier is a PDF base-14 font: exact fixed-pitch layout with no embedding.
+  // US Letter (612x792pt), 12pt/10cpi, 1.5in left margin, industry indents.
+  var PDF = (function(){
+    var PW=612, PH=792, LH=12, FS=12, CW=7.2;
+    var LEFT=108, RIGHT=540, TOPY=720, BOTY=72, NUMY=756;
+    var X = {scene:108, action:108, dlg:180, paren:223, cue:266};
+    var WRAP = {scene:60, action:60, dlg:35, paren:30, cue:38, center:50};
+
+    function plain(s){
+      return s.replace(/\*+/g,'').replace(/_([^_]+)_/g,'$1');
+    }
+    function wrap(t,w){
+      var out=[], words=t.split(/\s+/), line='';
+      for(var i=0;i<words.length;i++){
+        var word=words[i];
+        while(word.length>w){ if(line){out.push(line);line='';} out.push(word.slice(0,w)); word=word.slice(w); }
+        if(!line) line=word;
+        else if((line+' '+word).length<=w) line+=' '+word;
+        else { out.push(line); line=word; }
+      }
+      if(line) out.push(line);
+      return out.length?out:[''];
+    }
+    var WIN = {8212:151,8211:150,8216:145,8217:146,8220:147,8221:148,8230:133,8226:149,8482:153};
+    function enc(s){
+      var out='';
+      for(var i=0;i<s.length;i++){
+        var c=s.charCodeAt(i);
+        if(c===92) out+='\\\\';
+        else if(c===40) out+='\\(';
+        else if(c===41) out+='\\)';
+        else if(c<128) out+=s[i];
+        else{
+          var m = WIN[c] || (c<256?c:63);
+          out += '\\'+('000'+m.toString(8)).slice(-3);
+        }
+      }
+      return out;
+    }
+
+    function parse(src){
+      var clean = src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\[\[[\s\S]*?\]\]/g,'');
+      var lines = clean.replace(/\r\n?/g,'\n').split('\n');
+      var i=0, tp={}, blocks=[];
+      if(lines.length && /^[A-Za-z][A-Za-z ]*:/.test(lines[0].trim())){
+        while(i<lines.length && lines[i].trim()!==''){
+          var m=lines[i].match(/^([A-Za-z][A-Za-z ]*):\s*(.*)$/);
+          if(!m) break;
+          tp[m[1].trim().toLowerCase()]=m[2].trim(); i++;
+        }
+        while(i<lines.length && lines[i].trim()==='') i++;
+      }
+      function blank(k){ return k>=lines.length || lines[k].trim()===''; }
+      for(; i<lines.length; i++){
+        var t=lines[i].trim();
+        if(t==='') continue;
+        if(isScene(t)){ blocks.push({t:'scene', s:plain(t.charAt(0)==='.'?t.slice(1):t).toUpperCase()}); continue; }
+        if(/^>.*<$/.test(t)){ blocks.push({t:'center', s:plain(t.replace(/^>|<$/g,'').trim())}); continue; }
+        if(isTransition(t)){ blocks.push({t:'trans', s:plain(t.charAt(0)==='>'?t.slice(1).trim():t).toUpperCase()}); continue; }
+        var prevBlank=(i===0)||blank(i-1);
+        if(prevBlank && !blank(i+1) && isCue(t)){
+          var name = t.charAt(0)==='@'? t.slice(1).trim() : t;
+          var grp={t:'cue', s:plain(name).toUpperCase(), parts:[]};
+          var j=i+1;
+          while(j<lines.length && lines[j].trim()!==''){
+            var d=lines[j].trim();
+            grp.parts.push(/^\(.*\)$/.test(d)? {t:'paren', s:plain(d)} : {t:'dlg', s:plain(d)});
+            j++;
+          }
+          blocks.push(grp); i=j; continue;
+        }
+        var buf=[lines[i].replace(/^!/,'').trim()], k=i+1;
+        while(k<lines.length && lines[k].trim()!=='' &&
+              !isScene(lines[k].trim()) && !isTransition(lines[k].trim()) &&
+              !( blank(k-1) && !blank(k+1) && isCue(lines[k].trim()) )){
+          buf.push(lines[k].replace(/^!/,'').trim()); k++;
+        }
+        i=k-1;
+        blocks.push({t:'action', s:plain(buf.join(' '))});
+      }
+      return {tp:tp, blocks:blocks};
+    }
+
+    function make(src){
+      var doc=parse(src), pages=[], ops=[], y=TOPY, bodyPage=0;
+      function open(){ ops=[]; y=TOPY; bodyPage++;
+        if(bodyPage>1){ var n=bodyPage+'.'; text(RIGHT-n.length*CW, NUMY, n); } }
+      function close(){ pages.push(ops.join('\n')); }
+      function text(x,ty,s){ ops.push('BT /F1 '+FS+' Tf 1 0 0 1 '+x+' '+ty+' Tm ('+enc(s)+') Tj ET'); }
+      function put(x,s){ if(y<BOTY){ close(); open(); } text(x,y,s); y-=LH; }
+      function vspace(n){ y-=LH*n; }
+      function need(n){ if(y-LH*(n-1) < BOTY){ close(); open(); } }
+
+      // title page (unnumbered)
+      var tp=doc.tp;
+      if(tp.title){
+        ops=[]; y=0;
+        var ty=PH-260;
+        var title=tp.title.toUpperCase();
+        text((PW-title.length*CW)/2, ty, title); ty-=LH*3;
+        var credit=tp.credit||'written by';
+        text((PW-credit.length*CW)/2, ty, credit); ty-=LH*2;
+        if(tp.author){ text((PW-tp.author.length*CW)/2, ty, tp.author); }
+        var date=tp['draft date']||tp.date||'';
+        if(date) text(LEFT, 120, date);
+        pages.push(ops.join('\n'));
+      }
+      open();
+
+      var first=true;
+      for(var b=0;b<doc.blocks.length;b++){
+        var blk=doc.blocks[b], lines, L;
+        if(blk.t==='scene'){
+          if(!first) vspace(2);
+          lines=wrap(blk.s,WRAP.scene); need(lines.length+1);
+          for(L=0;L<lines.length;L++) put(X.scene,lines[L]);
+        } else if(blk.t==='action'){
+          if(!first) vspace(1);
+          lines=wrap(blk.s,WRAP.action);
+          for(L=0;L<lines.length;L++) put(X.action,lines[L]);
+        } else if(blk.t==='trans'){
+          if(!first) vspace(1);
+          need(1); put(RIGHT-blk.s.length*CW, blk.s);
+        } else if(blk.t==='center'){
+          if(!first) vspace(1);
+          lines=wrap(blk.s,WRAP.center);
+          for(L=0;L<lines.length;L++) put(X.action+((RIGHT-X.action)-lines[L].length*CW)/2, lines[L]);
+        } else if(blk.t==='cue'){
+          if(!first) vspace(1);
+          need(3); // keep cue with at least two lines of dialogue
+          put(X.cue, blk.s.slice(0,WRAP.cue));
+          for(var p=0;p<blk.parts.length;p++){
+            var part=blk.parts[p];
+            lines=wrap(part.s, part.t==='paren'?WRAP.paren:WRAP.dlg);
+            for(L=0;L<lines.length;L++) put(part.t==='paren'?X.paren:X.dlg, lines[L]);
+          }
+        }
+        first=false;
+      }
+      close();
+
+      // assemble PDF
+      var objs=[], nPages=pages.length;
+      objs.push('<< /Type /Catalog /Pages 2 0 R >>');
+      var kids=[];
+      for(var pi=0;pi<nPages;pi++) kids.push((4+pi*2)+' 0 R');
+      objs.push('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+nPages+' >>');
+      objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
+      for(pi=0;pi<nPages;pi++){
+        objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+(5+pi*2)+' 0 R >>');
+        var st=pages[pi];
+        objs.push('<< /Length '+st.length+' >>\nstream\n'+st+'\nendstream');
+      }
+      var out='%PDF-1.4\n', offs=[];
+      for(var oi=0;oi<objs.length;oi++){
+        offs.push(out.length);
+        out+=(oi+1)+' 0 obj\n'+objs[oi]+'\nendobj\n';
+      }
+      var xref=out.length;
+      out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n';
+      for(oi=0;oi<offs.length;oi++) out+=('0000000000'+offs[oi]).slice(-10)+' 00000 n \n';
+      out+='trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+      return out;
+    }
+    return {make:make};
+  })();
+
   /* ---------- native (Android app) integration ---------- */
   function fromB64(s){ try{ return decodeURIComponent(escape(atob(s))); }catch(e){ try{ return atob(s); }catch(e2){ return ''; } } }
   function renderFileChip(){
@@ -859,6 +1040,7 @@ THE END.
       setFile(fromB64(n)); markClean();
       showToast('Saved '+boundName+'.');
     },
+    onPdfSaved:function(n){ showToast('PDF saved — '+fromB64(n)+'.'); },
     onError:function(m){ showToast(fromB64(m)); }
   };
 
