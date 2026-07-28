@@ -3,10 +3,8 @@
     color-scheme: light dark;
     /* warm, chosen neutrals biased toward the amber accent */
     --chrome-bg:#e9e5dc;
-    --draft-bg:#f1eee7;
-    --draft-ink:#2a2620;
-    --stage-bg:#fbfaf6;
-    --stage-ink:#1d1a15;
+    --page-bg:#fbfaf6;
+    --page-ink:#1d1a15;
     --ink:#211d17;
     --muted:#6d675b;
     --line:#d6d0c3;
@@ -16,19 +14,17 @@
     --accent-ink:#ffffff;
     --good:#3f7d54;
     --warn:#b06a12;
+    --desk:#efece4;
     --radius:9px;
     --sh:0 1px 2px rgba(40,32,18,.06),0 8px 24px rgba(40,32,18,.06);
-    --mono-draft: ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
-    --mono-stage: "Courier New",Courier,"Courier Prime",monospace;
+    --mono: "Courier New",Courier,"Courier Prime",monospace;
     --sans: system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
   @media (prefers-color-scheme: dark){
     :root{
       --chrome-bg:#1a1611;
-      --draft-bg:#131009;
-      --draft-ink:#e6ddcb;
-      --stage-bg:#221d15;
-      --stage-ink:#ece5d6;
+      --page-bg:#221d15;
+      --page-ink:#ece5d6;
       --ink:#ece5d6;
       --muted:#9a9081;
       --line:#332c21;
@@ -38,19 +34,20 @@
       --accent-ink:#1a1206;
       --good:#7bc08e;
       --warn:#e6a54e;
+      --desk:#131009;
       --sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
     }
   }
   :root[data-theme="light"]{
-    --chrome-bg:#e9e5dc;--draft-bg:#f1eee7;--draft-ink:#2a2620;--stage-bg:#fbfaf6;--stage-ink:#1d1a15;
+    --chrome-bg:#e9e5dc;--page-bg:#fbfaf6;--page-ink:#1d1a15;
     --ink:#211d17;--muted:#6d675b;--line:#d6d0c3;--line-strong:#c3bbaa;
-    --accent:#a8611a;--accent-soft:#e8a33d;--accent-ink:#ffffff;--good:#3f7d54;--warn:#b06a12;
+    --accent:#a8611a;--accent-soft:#e8a33d;--accent-ink:#ffffff;--good:#3f7d54;--warn:#b06a12;--desk:#efece4;
     --sh:0 1px 2px rgba(40,32,18,.06),0 8px 24px rgba(40,32,18,.06);
   }
   :root[data-theme="dark"]{
-    --chrome-bg:#1a1611;--draft-bg:#131009;--draft-ink:#e6ddcb;--stage-bg:#221d15;--stage-ink:#ece5d6;
+    --chrome-bg:#1a1611;--page-bg:#221d15;--page-ink:#ece5d6;
     --ink:#ece5d6;--muted:#9a9081;--line:#332c21;--line-strong:#463c2c;
-    --accent:#e8a33d;--accent-soft:#f2b95c;--accent-ink:#1a1206;--good:#7bc08e;--warn:#e6a54e;
+    --accent:#e8a33d;--accent-soft:#f2b95c;--accent-ink:#1a1206;--good:#7bc08e;--warn:#e6a54e;--desk:#131009;
     --sh:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
   }
 
@@ -78,48 +75,39 @@
   button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
   button:active{transform:translateY(1px)}
   button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  button .k{font-family:var(--mono-draft);font-size:11px;color:var(--muted)}
   button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
   button.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
   button svg{width:15px;height:15px;flex:0 0 auto}
   .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
 
-  /* ---- Panes ---- */
-  .panes{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;min-height:0}
-  .pane{min-height:0;display:flex;flex-direction:column;position:relative}
-  .pane.draft{border-right:1px solid var(--line)}
-  .pane-label{position:absolute;top:10px;left:16px;z-index:2;font-size:10.5px;letter-spacing:.16em;
-    text-transform:uppercase;color:var(--muted);pointer-events:none;
-    background:color-mix(in srgb,var(--stage-bg) 78%,transparent);padding:2px 7px;border-radius:20px}
-  .draft .pane-label{background:color-mix(in srgb,var(--draft-bg) 78%,transparent)}
+  /* ---- The page (the editor itself is the formatted script) ---- */
+  .sheet{flex:1 1 auto;overflow:auto;background:var(--desk);padding:26px 0 80px}
+  .page{background:var(--page-bg);color:var(--page-ink);width:min(700px,94%);margin:0 auto;
+    padding:54px 62px 72px;box-shadow:var(--sh);border:1px solid var(--line);border-radius:3px;
+    font-family:var(--mono);font-size:15px;line-height:1.5;outline:0;caret-color:var(--accent)}
 
-  #editor{flex:1;width:100%;resize:none;border:0;outline:0;background:var(--draft-bg);color:var(--draft-ink);
-    font-family:var(--mono-draft);font-size:14px;line-height:1.65;padding:38px 20px 20px;tab-size:4}
-  #editor::placeholder{color:var(--muted)}
+  .blk{min-height:1.4em;white-space:pre-wrap;overflow-wrap:break-word;border-radius:2px}
+  .blk.cur{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  .blk[data-t="Scene Heading"]{text-transform:uppercase;font-weight:700;margin:22px 0 10px}
+  .blk[data-t="Action"]{margin:0 0 10px}
+  .blk[data-t="General"]{margin:0 0 10px;color:var(--muted)}
+  .blk[data-t="Character"]{text-transform:uppercase;margin:12px 0 0;padding-left:34%}
+  .blk[data-t="Parenthetical"]{padding-left:26%;padding-right:24%}
+  .blk[data-t="Dialogue"]{padding-left:16%;padding-right:20%;margin:0 0 2px}
+  .blk[data-t="Transition"]{text-transform:uppercase;text-align:right;margin:12px 0;font-weight:700}
+  .blk[data-a="Center"]{text-align:center;padding-left:0;padding-right:0}
+  .page > .blk:first-child{margin-top:0}
 
-  .stage-scroll{flex:1;overflow:auto;background:
-    linear-gradient(color-mix(in srgb,var(--stage-bg) 100%,transparent),var(--stage-bg));
-    padding:34px 0 60px}
-  .page{background:var(--stage-bg);color:var(--stage-ink);width:min(640px,92%);margin:0 auto;
-    padding:52px 60px 64px;box-shadow:var(--sh);border:1px solid var(--line);border-radius:3px;
-    font-family:var(--mono-stage);font-size:15px;line-height:1.5}
-  @media (prefers-color-scheme:dark){.stage-scroll{background:var(--draft-bg)}}
-  :root[data-theme="dark"] .stage-scroll{background:var(--draft-bg)}
-  :root[data-theme="light"] .stage-scroll{background:#efece4}
-
-  /* screenplay elements */
-  .sp-titlepage{text-align:center;padding:18px 0 40px;margin-bottom:26px;border-bottom:1px dashed var(--line-strong)}
-  .sp-title{font-size:19px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-wrap:balance}
-  .sp-meta{margin-top:14px;font-size:14px;color:var(--stage-ink)}
-  .sp-meta .lbl{color:var(--muted)}
-  .sp-scene{text-transform:uppercase;font-weight:700;margin:22px 0 8px;letter-spacing:.02em}
-  .sp-action{margin:0 0 12px;white-space:pre-wrap}
-  .sp-character{text-transform:uppercase;width:62%;margin:14px auto 0;text-align:center;font-weight:700}
-  .sp-paren{width:46%;margin:0 auto;text-align:center;color:var(--stage-ink);font-style:italic}
-  .sp-dialogue{width:62%;margin:0 auto 4px;text-align:left;white-space:pre-wrap}
-  .sp-transition{text-transform:uppercase;text-align:right;margin:14px 0;font-weight:700;letter-spacing:.02em}
-  .sp-centered{text-align:center;margin:12px 0}
-  .sp-empty{color:var(--muted);text-align:center;padding:40px 10px;font-family:var(--sans);font-style:italic}
+  /* ---- Element chip rail ---- */
+  .chips{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--chrome-bg);
+    border-top:1px solid var(--line);overflow-x:auto;flex:0 0 auto;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{border-radius:16px;padding:6px 12px;font-size:12px;flex:0 0 auto}
+  .chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  .chips .grow{flex:1 1 auto;min-width:10px}
+  .chips .fmt{font-family:var(--mono);font-weight:700;min-width:36px;justify-content:center;padding:6px 9px}
+  .chips .fmt i{font-style:italic}
+  .chips .fmt u{text-decoration:underline}
 
   /* ---- Status bar ---- */
   .status{flex:0 0 auto;display:flex;align-items:center;gap:18px;padding:8px 16px;background:var(--chrome-bg);
@@ -130,50 +118,32 @@
   .savehint{display:flex;align-items:center;gap:7px}
   .dot{width:7px;height:7px;border-radius:50%;background:var(--good)}
 
-  /* mobile tabs */
-  .tabs{display:none;gap:6px;margin-right:auto}
-  .tabs button{border-radius:20px;padding:6px 12px}
-  .tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
-
   @media (max-width:860px){
-    .panes{grid-template-columns:1fr}
-    .pane.draft{border-right:0;border-bottom:1px solid var(--line)}
-    .app[data-view="write"] .pane.stage{display:none}
-    .app[data-view="stage"] .pane.draft{display:none}
-    .tabs{display:flex}
     .actions .label-txt{display:none}
-    .page{padding:40px 26px 48px}
-
-    /* two-row toolbar: brand + view toggle up top, action icons below */
     .bar{flex-wrap:wrap;gap:8px 10px;padding:9px 12px}
     .wordmark .sub{display:none}
     .brand{flex:1 1 auto;min-width:0}
     .spacer{display:none}
-    .tabs{order:0;flex:0 0 auto;margin-right:0}
-    .tabs button{padding:9px 18px;font-size:13px;min-height:40px}
     .actions{order:1;width:100%;justify-content:space-between;gap:6px}
     .sep{display:none}
     .actions button{flex:1 1 0;justify-content:center;min-height:44px;padding:10px 8px}
-
-    /* 16px stops iOS from zooming the page when the field is focused */
-    #editor{font-size:16px;line-height:1.6;padding:34px 16px 18px}
-    .stage-scroll{padding:22px 0 48px}
-
-    .status{flex-wrap:wrap;gap:8px 14px;font-size:11px;padding:8px 12px}
-    .stat.min{display:none}
-  }
-
-  @media (max-width:560px){
-    .page{padding:26px 18px 36px;width:94%}
-    .wordmark{font-size:14px}
     .actions button svg{width:17px;height:17px}
-    .sp-character{width:84%}
-    .sp-dialogue{width:84%}
-    .sp-paren{width:68%}
+    .chips button{min-height:40px;padding:8px 13px;font-size:13px}
+    /* 16px stops iOS from zooming when the page is focused */
+    .page{font-size:16px;line-height:1.55;padding:30px 22px 48px}
+    .sheet{padding:16px 0 60px}
+    .status{flex-wrap:wrap;gap:8px 14px;font-size:11px;padding:8px 12px}
+  }
+  @media (max-width:560px){
+    .page{padding:24px 16px 40px;width:96%}
+    .wordmark{font-size:14px}
+    .blk[data-t="Character"]{padding-left:26%}
+    .blk[data-t="Parenthetical"]{padding-left:18%;padding-right:14%}
+    .blk[data-t="Dialogue"]{padding-left:8%;padding-right:6%}
   }
 
   /* toast */
-  .toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%) translateY(12px);
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(12px);
     background:var(--ink);color:var(--chrome-bg);padding:10px 16px;border-radius:8px;font-size:13px;
     box-shadow:var(--sh);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:88vw}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -182,104 +152,82 @@
 
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-  /* print: proper US screenplay format — "Save as PDF" in the print dialog */
+  /* Proof print: rough US screenplay layout. The real deliverable comes from
+     Final Draft — this is for reading drafts, not submissions. */
   @media print{
     @page{ size: letter; margin: 1in 1in 1in 1.5in; }
     html,body{background:#fff}
     body{overflow:visible}
-    .bar,.status,.pane.draft,.pane-label,.toast{display:none!important}
-    .app,.panes{display:block;height:auto;overflow:visible}
-    /* always print the formatted Stage, whatever view the screen is in */
-    .pane.stage{display:block!important}
-    .stage-scroll{overflow:visible;padding:0;background:#fff}
+    .bar,.chips,.status,.toast{display:none!important}
+    .app{display:block;height:auto}
+    .sheet{overflow:visible;padding:0;background:#fff}
     .page{box-shadow:none;border:0;border-radius:0;width:100%;max-width:6in;margin:0;padding:0;
-      color:#000;background:#fff;font-family:"Courier New",Courier,monospace;font-size:12pt;line-height:1}
-
-    /* title page on its own sheet, roughly centered */
-    .sp-titlepage{border:0;margin:0;padding:0;text-align:center;
-      height:8.5in;display:flex;flex-direction:column;justify-content:center;gap:.5in;
-      page-break-after:always;break-after:page}
-    .sp-title{font-size:12pt;font-weight:400;text-transform:uppercase;letter-spacing:0}
-    .sp-meta{font-size:12pt;color:#000;margin:0}
-    .sp-meta .lbl{color:#000}
-
-    /* standard element indents, measured from the 1.5in left margin */
-    .sp-scene{font-weight:400;text-transform:uppercase;margin:1em 0;break-after:avoid}
-    .sp-action{margin:0 0 1em;max-width:6in;white-space:pre-wrap}
-    .sp-character{margin:1em 0 0;padding-left:2in;text-transform:uppercase;font-weight:400;break-after:avoid}
-    .sp-paren{padding-left:1.5in;max-width:3.5in;font-style:normal;color:#000;break-inside:avoid}
-    .sp-dialogue{margin:0;padding-left:1in;padding-right:1.5in;color:#000;break-inside:avoid}
-    .sp-transition{text-align:right;text-transform:uppercase;font-weight:400;margin:1em 0}
-    .sp-centered{text-align:center;margin:1em 0}
+      color:#000;background:#fff;font-size:12pt;line-height:1.1}
+    .blk{background:none!important}
+    .blk[data-t="Scene Heading"]{font-weight:400;margin:1em 0;break-after:avoid}
+    .blk[data-t="Action"],.blk[data-t="General"]{margin:0 0 1em;color:#000}
+    .blk[data-t="Character"]{margin:1em 0 0;padding-left:2in;font-weight:400;break-after:avoid}
+    .blk[data-t="Parenthetical"]{padding-left:1.5in;padding-right:0;max-width:3.6in;break-inside:avoid}
+    .blk[data-t="Dialogue"]{padding-left:1in;padding-right:1.5in;margin:0;break-inside:avoid}
+    .blk[data-t="Transition"]{font-weight:400;margin:1em 0}
+    .blk[data-a="Center"]{padding:0;text-align:center}
   }
 </style>
 
-<div class="app" id="app" data-view="write">
+<div class="app" id="app">
   <header class="bar">
     <div class="brand">
       <span class="bulb" aria-hidden="true"></span>
-      <span class="wordmark">The Cue Card<span class="sub">Sketch editor</span></span>
-    </div>
-
-    <div class="tabs" role="group" aria-label="Mobile view">
-      <button id="tabWrite" aria-pressed="true">Write</button>
-      <button id="tabStage" aria-pressed="false">Stage</button>
+      <span class="wordmark">The Cue Card<span class="sub">FDX sketch editor</span></span>
     </div>
 
     <span class="spacer"></span>
 
     <div class="actions">
-      <button id="btnClean" class="primary" aria-label="Clean up formatting" title="Rewrite your draft into clean, consistent Fountain">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l6-6"/><path d="M14 4l6 6"/><path d="M13 3l8 8-9 9-4 1 1-4z"/></svg>
-        <span class="label-txt">Clean up</span>
+      <button id="btnNew" aria-label="New script" title="Start a blank script">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v5h5"/><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2z"/><path d="M12 11v6M9 14h6"/></svg>
+        <span class="label-txt">New</span>
       </button>
-      <button id="btnCopy" aria-label="Copy script for Claude" title="Copy the script so you can paste it back to Claude to commit / upload">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-        <span class="label-txt">Copy for Claude</span>
-      </button>
-      <span class="sep" aria-hidden="true"></span>
-      <button id="btnOpen" aria-label="Open a script file" title="Open a .fountain or .txt file from this device or Google Drive">
+      <button id="btnOpen" aria-label="Open a script file" title="Open a .fdx (Final Draft), .fountain, or .txt file">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
         <span class="label-txt">Open</span>
       </button>
-      <input type="file" id="fileInput" accept=".fountain,.txt,.spmd,text/plain" style="display:none" aria-hidden="true">
-      <button id="btnDownload" aria-label="Download script file" title="Save the Fountain source as a .txt file (rename to .fountain)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>
-        <span class="label-txt">Download</span>
-      </button>
-      <button id="btnSaveAs" style="display:none" aria-label="Save as a new file" title="Save as a new file — pick a location (Google Drive or device)">
+      <input type="file" id="fileInput" accept=".fdx,.fountain,.txt,.spmd,.xml,text/plain,text/xml,application/xml" style="display:none" aria-hidden="true">
+      <button id="btnSave" class="primary" aria-label="Save script" title="Save as Final Draft .fdx">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+        <span class="label-txt">Save</span>
+      </button>
+      <button id="btnSaveAs" style="display:none" aria-label="Save as a new file" title="Save as a new .fdx file — pick a location (Google Drive or device)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/><path d="M12 12v5M9.5 14.5h5" transform="translate(0,-1)"/></svg>
         <span class="label-txt">Save As</span>
       </button>
-      <button id="btnPrint" aria-label="Print or save as PDF" title="Print the formatted script (Save as PDF)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="13" width="12" height="8"/><path d="M6 17H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/></svg>
-        <span class="label-txt">Print / PDF</span>
-      </button>
       <span class="sep" aria-hidden="true"></span>
-      <button id="btnSample" aria-label="Load a demo sketch" title="Load a demo sketch">
+      <button id="btnProof" aria-label="Print a proof copy" title="Print a rough proof — final PDFs come from Final Draft">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="13" width="12" height="8"/><path d="M6 17H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/></svg>
+        <span class="label-txt">Proof</span>
+      </button>
+      <button id="btnCopy" aria-label="Copy FDX for Claude" title="Copy the script as FDX so you can paste it to Claude to commit / upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        <span class="label-txt">Copy FDX</span>
+      </button>
+      <button id="btnSample" aria-label="Load the demo sketch" title="Load the demo sketch">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
         <span class="label-txt">Sample</span>
       </button>
     </div>
   </header>
 
-  <div class="panes">
-    <section class="pane draft">
-      <span class="pane-label">Draft · Fountain</span>
-      <textarea id="editor" spellcheck="true" autocomplete="off" autocapitalize="off"
-        placeholder="Write your sketch in Fountain…&#10;&#10;INT. PLACE - DAY&#10;&#10;NAME&#10;Their line of dialogue.&#10;&#10;(A character cue is just an ALL-CAPS line.)"></textarea>
-    </section>
-    <section class="pane stage">
-      <span class="pane-label">Stage · Formatted</span>
-      <div class="stage-scroll" id="stageScroll"><div class="page" id="stage"></div></div>
-    </section>
+  <div class="sheet" id="sheet">
+    <div class="page blk-host" id="ed" contenteditable="true" spellcheck="true" autocapitalize="sentences"></div>
   </div>
 
+  <div class="chips" id="chips" role="toolbar" aria-label="Script element type"></div>
+
   <footer class="status">
+    <span class="stat"><b id="stType">Action</b></span>
     <span class="stat"><b id="stWords">0</b> words</span>
     <span class="stat"><b id="stCast">0</b> cast</span>
     <span class="stat">~<b id="stPages">0</b> pages</span>
-    <span class="stat min">≈<b id="stMin">0</b> min</span>
     <span class="stat" id="stFileWrap" style="display:none"><b id="stFileName">—</b><span id="stDirty" style="color:var(--warn)"></span></span>
     <span class="spacer"></span>
     <span class="savehint"><span class="dot" id="saveDot"></span><span id="saveTxt">Saved locally</span></span>
@@ -291,232 +239,34 @@
 <script>
 (function(){
   "use strict";
-  var editor = document.getElementById('editor');
-  var stage  = document.getElementById('stage');
-  var app    = document.getElementById('app');
-  var KEY = 'cuecard.sketch.v2';
+  var ed    = document.getElementById('ed');
+  var app   = document.getElementById('app');
+  var KEY   = 'cuecard.fdx.v1';
+  var OLDKEY= 'cuecard.sketch.v2';
   var NATIVE = typeof AndroidBridge !== 'undefined';
   var boundName = '';   // file we're bound to (app mode)
   var dirty = false;
+  var origXml = null;   // full FDX of the opened file — non-Content parts are preserved on save
+  var docTitle = '';
 
-  var SAMPLE = [
-    "Title: The Onboarding",
-    "Author: You",
-    "",
-    "INT. DYNACORE OFFICE - DAY",
-    "",
-    "SARAH, an HR rep, leads GREG to an empty desk.",
-    "",
-    "SARAH",
-    "Welcome to Dynacore! Here's your desk, here's your laptop—",
-    "",
-    "GREG",
-    "(tearing up)",
-    "Thirty years. Thirty years at this desk. And now it's over.",
-    "",
-    "SARAH",
-    "Greg, you started today. It's 9:15.",
-    "",
-    "GREG",
-    "And what a ride it's been. Tell the guys in Accounting I'll miss the barbecues.",
-    "",
-    "SARAH",
-    "There's no Accounting barbecue.",
-    "",
-    "GREG",
-    "(a knowing wink)",
-    "There is if you know who to ask.",
-    "",
-    "CUT TO:"
-  ].join("\n");
+  /* ---------- element types ---------- */
+  var TYPES = ['Scene Heading','Action','Character','Parenthetical','Dialogue','Transition'];
+  var SHORT = {'Scene Heading':'Scene','Action':'Action','Character':'Character',
+               'Parenthetical':'Paren','Dialogue':'Dialogue','Transition':'Trans'};
+  // what Enter moves to next
+  var NEXT  = {'Scene Heading':'Action','Action':'Action','Character':'Dialogue',
+               'Parenthetical':'Dialogue','Dialogue':'Character','Transition':'Scene Heading','General':'Action'};
+  // Enter on an EMPTY block converts it instead of adding another
+  var EMPTY_NEXT = {'Character':'Action','Dialogue':'Action','Parenthetical':'Dialogue',
+                    'Transition':'Scene Heading','Scene Heading':'Action'};
+  var CAPS  = {'Scene Heading':1,'Character':1,'Transition':1};
 
-  var WELCOME = [
-    "Title: Untitled Sketch",
-    "Author: You",
-    "",
-    "INT. WRITERS' ROOM - NIGHT",
-    "",
-    "A blank page. Type over this. The right pane shows it as a real script.",
-    "",
-    "YOU",
-    "A character cue is just an ALL-CAPS line. The lines under it are dialogue.",
-    "",
-    "YOU",
-    "(parenthetical)",
-    "Wrap stage directions in parentheses on their own line.",
-    "",
-    "Anything that isn't a cue, a scene heading, or a transition is action.",
-    "",
-    "CUT TO:"
-  ].join("\n");
-
-  var ONE_NOTE = `Title: One Note
-Credit: written by
-Author: You
-Draft date: 2026-07-23
-
-FADE IN:
-
-INT. THE BLUE EMBER - JAZZ CLUB - NIGHT
-
-Low light, red velvet, a haze of smoke and perfume. A trio noodles softly.
-Candles on every table. At a corner booth, MARCUS and JEN — a first date,
-two drinks in, leaning close.
-
-JEN
-Okay, confession: I've never been anywhere this... grown-up.
-
-MARCUS
-Right? I feel like I should be sadder about something.
-
-They laugh. The music resolves. SILK, the bandleader — velvet blazer, a
-voice like warm bourbon — steps to the mic.
-
-SILK
-Ladies and gentlemen... we don't do this often.
-
-The room hushes. Someone whispers "no." Someone else grips their pearls.
-
-SILK
-Tonight, the Blue Ember is honored — humbled — to welcome a man who needs no
-introduction. But I'll give him one anyway. 'Cause I may never get to again.
-
-MARCUS
-(low, to Jen)
-Who is it?
-
-JEN
-(has no idea, reverent anyway)
-I don't know. But oh my god.
-
-SILK
-Son of the immortal Dizzy Braap... the one, the only... CORNELIUS BRAAP.
-
-The crowd ERUPTS. Chairs scrape. A man weeps openly. Jen is on her feet
-before she knows why.
-
-MARCUS
-Who is Dizzy Braap?
-
-Nobody answers. From the wings, CORNELIUS BRAAP emerges — sunglasses at
-night, a long black coat, cradling a bright plastic VUVUZELA like it's a
-newborn Stradivarius. He sets his feet. Closes his eyes.
-
-CORNELIUS
-BLAAAAAAAAT.
-
-Silence. Then rapture. The crowd exhales as one. Jen clutches her chest.
-
-MARCUS
-...That's it?
-
-JEN
-(tears streaming)
-He's saying everything.
-
-MARCUS
-He's saying one thing. Loudly.
-
-SILK
-(into the mic, hushed)
-Listen to the restraint. The man could give you a second note. He chooses
-not to. That is the gift.
-
-Cornelius lifts the vuvuzela again. The room leans toward it like a fire.
-
-CORNELIUS
-BLAAAAAAAAT.
-
-A beat. Then — daringly, a hair shorter —
-
-CORNELIUS
-Blat.
-
-The room GASPS. A woman two tables over faints into a bucket of ice.
-
-MARCUS
-(standing)
-It's a soccer horn! They come in a bag of ten! For the whole family!
-
-A PATRON at the next table turns, appalled.
-
-PATRON
-It's about the silence between, philistine.
-
-MARCUS
-There is no silence between — it is ALL note!
-
-JEN
-(grabbing his sleeve)
-Marcus. Sit down. You're embarrassing the art.
-
-Cornelius raises a single gloved hand. The club falls dead quiet. He leans
-to the mic — intimate, wounded, grand.
-
-CORNELIUS
-My father gave the world a sound. Every morning drive. Every rock station.
-Every "you're listening to K-ROCK."
-
-He lifts the horn like a torch.
-
-CORNELIUS
-Tonight... I give it back.
-
-He plays. It is the sacred, the ancient, the holy —
-
-CORNELIUS
-BRAAAP. Braap. Braap.
-
-The Blue Ember LOSES ITS MIND. Strangers embrace. Silk drops to one knee.
-Jen abandons the booth entirely, pushing toward the stage.
-
-MARCUS
-(alone, to no one)
-That's the airhorn from the radio. That's a station bumper.
-
-Cornelius freezes. Slowly, he lowers the sunglasses. He scans the ecstatic
-crowd... and points, dead-on, at Marcus.
-
-CORNELIUS
-You.
-
-The room turns. Marcus goes pale.
-
-CORNELIUS
-You're the only one not clapping.
-
-MARCUS
-Because it is one no—
-
-CORNELIUS
-(overcome, a whisper)
-...You get it.
-
-The crowd gasps — then DETONATES. The loudest ovation yet, every bit of it
-for Marcus. Jen looks back at him, awestruck, in love all over again. Silk
-points at him like a preacher. Marcus stands frozen in a spotlight: the most
-celebrated man in the room, understanding nothing.
-
-CORNELIUS
-(lifting the horn one final time)
-This one's for the skeptic.
-
-BLACKOUT.
-
-CORNELIUS (O.S.)
-BLAAAAAAAAT.
-
-THE END.
-`;
-
-  /* ---------- Fountain helpers ---------- */
   var KNOWN_TRANS = {"FADE IN:":1,"FADE OUT":1,"FADE TO BLACK":1,"CUT TO":1,"SMASH CUT TO":1,
     "MATCH CUT TO":1,"DISSOLVE TO":1,"BLACKOUT":1,"END OF SKETCH":1,"END OF SCENE":1,"THE END":1};
-
-  function isScene(t){
+  function isSceneText(t){
     return /^(int|ext|est|int\.?\/ext\.?|i\/e)[\.\s]/i.test(t) || (t.charAt(0)==='.' && t.charAt(1)!=='.');
   }
-  function isTransition(t){
+  function isTransitionText(t){
     if(t.charAt(0)==='>' && !/<\s*$/.test(t)) return true;
     if(t !== t.toUpperCase()) return false;
     if(/\bTO:$/.test(t)) return true;
@@ -524,205 +274,565 @@ THE END.
     return !!KNOWN_TRANS[bare];
   }
   function stripCueParen(t){ return t.replace(/\s*\(.*?\)\s*$/,'').trim(); }
-  function isCue(t){
+  function isCueText(t){
     if(t.charAt(0)==='@') return true;
     var core = stripCueParen(t);
     if(!/[A-Za-z]/.test(core)) return false;
-    return core === core.toUpperCase();
+    if(core !== core.toUpperCase()) return false;
+    if(core.length>34) return false;
+    return core.split(/\s+/).length<=4;
   }
   function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-  function inline(s){
-    return esc(s)
-      .replace(/\*\*\*(.+?)\*\*\*/g,'<strong><em>$1</em></strong>')
-      .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
-      .replace(/\*(.+?)\*/g,'<em>$1</em>')
-      .replace(/_(.+?)_/g,'<u>$1</u>');
+  function escAttr(s){ return esc(s).replace(/"/g,'&quot;'); }
+
+  /* ---------- blocks <-> DOM ---------- */
+  function canonStyle(list){
+    var set={};
+    for(var i=0;i<list.length;i++) set[list[i]]=1;
+    var out=[];
+    if(set.Bold) out.push('Bold');
+    if(set.Italic) out.push('Italic');
+    if(set.Underline) out.push('Underline');
+    return out.join('+');
+  }
+  function runsOf(el){
+    var runs=[];
+    function push(txt, key){
+      if(!txt) return;
+      var last=runs[runs.length-1];
+      if(last && last.st===key) last.s+=txt;
+      else runs.push({s:txt, st:key});
+    }
+    (function walk(n, st){
+      for(var c=n.firstChild; c; c=c.nextSibling){
+        if(c.nodeType===3){ push(c.nodeValue, canonStyle(st)); }
+        else if(c.nodeType===1){
+          var tag=c.tagName;
+          if(tag==='BR'){ push('\n', canonStyle(st)); }
+          else if(tag==='B'||tag==='STRONG'){ walk(c, st.concat('Bold')); }
+          else if(tag==='I'||tag==='EM'){ walk(c, st.concat('Italic')); }
+          else if(tag==='U'){ walk(c, st.concat('Underline')); }
+          else { walk(c, st); }
+        }
+      }
+    })(el, []);
+    if(runs.length){
+      var l=runs[runs.length-1];
+      l.s=l.s.replace(/\n+$/,'');
+      if(!l.s) runs.pop();
+    }
+    return runs;
+  }
+  function getBlocks(){
+    var out=[];
+    for(var n=ed.firstChild; n; n=n.nextSibling){
+      if(n.nodeType!==1 || !n.classList.contains('blk')) continue;
+      out.push({ t:n.getAttribute('data-t')||'General',
+                 a:n.getAttribute('data-a')==='Center'?'Center':'',
+                 runs:runsOf(n) });
+    }
+    return out;
+  }
+  function runHtml(r){
+    var t=esc(r.s).replace(/\n/g,'<br>');
+    if(r.st.indexOf('Bold')>=0) t='<b>'+t+'</b>';
+    if(r.st.indexOf('Italic')>=0) t='<i>'+t+'</i>';
+    if(r.st.indexOf('Underline')>=0) t='<u>'+t+'</u>';
+    return t;
+  }
+  function renderBlocks(blocks){
+    var html='';
+    for(var i=0;i<blocks.length;i++){
+      var b=blocks[i], inner='';
+      for(var j=0;j<b.runs.length;j++) inner+=runHtml(b.runs[j]);
+      if(!inner) inner='<br>';
+      html+='<div class="blk" data-t="'+escAttr(b.t)+'"'+(b.a?' data-a="Center"':'')+'>'+inner+'</div>';
+    }
+    ed.innerHTML = html || '<div class="blk" data-t="Scene Heading"><br></div>';
   }
 
-  /* ---------- Render ---------- */
-  function render(src){
-    var cast = {}, castCount = 0;
-    // strip boneyard + notes for the formatted view
-    var clean = src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\[\[[\s\S]*?\]\]/g,'');
-    var lines = clean.replace(/\r\n?/g,'\n').split('\n');
-    var html = [], i = 0;
+  /* ---------- FDX read ---------- */
+  function childEls(node, tag){
+    var out=[];
+    for(var c=node.firstChild; c; c=c.nextSibling)
+      if(c.nodeType===1 && (!tag || c.tagName===tag)) out.push(c);
+    return out;
+  }
+  function parseFdx(xml){
+    var doc;
+    try{ doc = new DOMParser().parseFromString(xml,'text/xml'); }catch(e){ return null; }
+    if(!doc || doc.getElementsByTagName('parsererror').length) return null;
+    var root=doc.documentElement;
+    if(!root || root.tagName!=='FinalDraft') return null;
+    var content=null;
+    var kids=childEls(root);
+    for(var i=0;i<kids.length;i++) if(kids[i].tagName==='Content'){ content=kids[i]; break; }
+    var blocks=[];
+    function addPara(p){
+      var t=p.getAttribute('Type')||'General';
+      var runs=[];
+      var texts=childEls(p,'Text');
+      for(var k=0;k<texts.length;k++){
+        var styles=(texts[k].getAttribute('Style')||'').split('+');
+        var keep=[];
+        for(var s=0;s<styles.length;s++)
+          if(styles[s]==='Bold'||styles[s]==='Italic'||styles[s]==='Underline') keep.push(styles[s]);
+        var txt=texts[k].textContent;
+        if(txt) runs.push({s:txt, st:canonStyle(keep)});
+      }
+      if(runs.length){
+        var l=runs[runs.length-1];
+        l.s=l.s.replace(/\n+$/,'');
+        if(!l.s) runs.pop();
+      }
+      blocks.push({t:t, a:p.getAttribute('Alignment')==='Center'?'Center':'', runs:runs});
+    }
+    if(content){
+      var paras=childEls(content,'Paragraph');
+      for(var pi=0; pi<paras.length; pi++){
+        var dd=childEls(paras[pi],'DualDialogue')[0];
+        if(dd){
+          var inner=childEls(dd,'Paragraph');
+          for(var di=0; di<inner.length; di++) addPara(inner[di]);
+        } else addPara(paras[pi]);
+      }
+    }
+    // pull a title from the TitlePage if there is one
+    var title='';
+    for(i=0;i<kids.length;i++){
+      if(kids[i].tagName==='TitlePage'){
+        var tc=childEls(kids[i],'Content')[0];
+        if(tc){
+          var tps=childEls(tc,'Paragraph');
+          for(var ti=0; ti<tps.length && !title; ti++){
+            var tt=tps[ti].textContent.trim();
+            if(tt) title=tt.split('\n')[0].trim();
+          }
+        }
+        break;
+      }
+    }
+    return {blocks:blocks, title:title};
+  }
 
-    // title page: leading "Key: value" block
-    var tp = {};
+  /* ---------- FDX write (preserves non-Content parts of an opened file) ---------- */
+  var SKELETON='<FinalDraft DocumentType="Script" Template="No" Version="1"><Content></Content></FinalDraft>';
+  function toFdx(){
+    var doc=null;
+    if(origXml){
+      try{
+        var d=new DOMParser().parseFromString(origXml,'text/xml');
+        if(d && !d.getElementsByTagName('parsererror').length &&
+           d.documentElement && d.documentElement.tagName==='FinalDraft') doc=d;
+      }catch(e){}
+    }
+    if(!doc) doc=new DOMParser().parseFromString(SKELETON,'text/xml');
+    var root=doc.documentElement;
+    var content=null, kids=childEls(root);
+    for(var i=0;i<kids.length;i++) if(kids[i].tagName==='Content'){ content=kids[i]; break; }
+    if(!content){
+      content=doc.createElement('Content');
+      root.insertBefore(content, root.firstChild);
+    }
+    while(content.firstChild) content.removeChild(content.firstChild);
+    var blocks=getBlocks();
+    for(i=0;i<blocks.length;i++){
+      var b=blocks[i];
+      var p=doc.createElement('Paragraph');
+      p.setAttribute('Type', b.t);
+      if(b.a) p.setAttribute('Alignment','Center');
+      if(!b.runs.length){
+        p.appendChild(doc.createElement('Text'));
+      } else {
+        for(var j=0;j<b.runs.length;j++){
+          var r=b.runs[j];
+          var te=doc.createElement('Text');
+          if(r.st) te.setAttribute('Style', r.st);
+          te.textContent = CAPS[b.t] ? r.s.toUpperCase() : r.s;
+          p.appendChild(te);
+        }
+      }
+      content.appendChild(p);
+    }
+    var out=new XMLSerializer().serializeToString(doc);
+    if(out.indexOf('<?xml')!==0)
+      out='<?xml version="1.0" encoding="UTF-8" standalone="no" ?>\n'+out;
+    return out;
+  }
+
+  /* ---------- plain text / Fountain import ---------- */
+  function inlineRuns(s){
+    var runs=[], last=0, m;
+    var re=/\*\*\*([^*]+)\*\*\*|\*\*([^*]+)\*\*|\*([^*]+)\*|_([^_]+)_/g;
+    while((m=re.exec(s))){
+      if(m.index>last) runs.push({s:s.slice(last,m.index), st:''});
+      if(m[1]!=null) runs.push({s:m[1], st:'Bold+Italic'});
+      else if(m[2]!=null) runs.push({s:m[2], st:'Bold'});
+      else if(m[3]!=null) runs.push({s:m[3], st:'Italic'});
+      else runs.push({s:m[4], st:'Underline'});
+      last=re.lastIndex;
+    }
+    if(last<s.length) runs.push({s:s.slice(last), st:''});
+    return runs;
+  }
+  function importText(src){
+    var clean=src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\[\[[\s\S]*?\]\]/g,'');
+    var lines=clean.replace(/\r\n?/g,'\n').split('\n');
+    var i=0, tp={}, blocks=[];
     if(lines.length && /^[A-Za-z][A-Za-z ]*:/.test(lines[0].trim())){
-      while(i < lines.length && lines[i].trim() !== ''){
-        var m = lines[i].match(/^([A-Za-z][A-Za-z ]*):\s*(.*)$/);
+      while(i<lines.length && lines[i].trim()!==''){
+        var m=lines[i].match(/^([A-Za-z][A-Za-z ]*):\s*(.*)$/);
         if(!m) break;
-        tp[m[1].trim().toLowerCase()] = m[2].trim();
-        i++;
+        tp[m[1].trim().toLowerCase()]=m[2].trim(); i++;
       }
-      while(i < lines.length && lines[i].trim()==='') i++;
+      while(i<lines.length && lines[i].trim()==='') i++;
     }
-    if(tp.title){
-      var meta = [];
-      if(tp.credit || tp.author){
-        meta.push('<div class="sp-meta"><span class="lbl">'+esc(tp.credit||'written by')+'</span><br>'+esc(tp.author||'')+'</div>');
-      }
-      if(tp['draft date']||tp.date){
-        meta.push('<div class="sp-meta"><span class="lbl">'+esc(tp['draft date']||tp.date)+'</span></div>');
-      }
-      html.push('<div class="sp-titlepage"><div class="sp-title">'+esc(tp.title)+'</div>'+meta.join('')+'</div>');
-    }
-
     function blank(k){ return k>=lines.length || lines[k].trim()===''; }
-
-    for(; i < lines.length; i++){
-      var raw = lines[i];
-      var t = raw.trim();
-      if(t===''){ continue; }
-
-      if(isScene(t)){
-        html.push('<div class="sp-scene">'+inline(t.charAt(0)==='.'?t.slice(1):t)+'</div>');
-        continue;
-      }
-      if(isTransition(t)){
-        var tt = t.charAt(0)==='>' ? t.slice(1).trim() : t;
-        html.push('<div class="sp-transition">'+inline(tt)+'</div>');
+    function pushJoined(t, buf){
+      blocks.push({t:t, a:'', runs:inlineRuns(buf.join(' '))});
+    }
+    for(; i<lines.length; i++){
+      var t=lines[i].trim();
+      if(t==='') continue;
+      if(isSceneText(t)){
+        var s=(t.charAt(0)==='.'? t.slice(1):t).toUpperCase();
+        blocks.push({t:'Scene Heading', a:'', runs:[{s:s, st:''}]});
         continue;
       }
       if(/^>.*<$/.test(t)){
-        html.push('<div class="sp-centered">'+inline(t.replace(/^>|<$/g,'').trim())+'</div>');
+        blocks.push({t:'Action', a:'Center', runs:inlineRuns(t.replace(/^>|<$/g,'').trim())});
         continue;
       }
-      // character cue: preceded by blank, followed by non-blank, all caps (or @forced)
-      var prevBlank = (i===0)||blank(i-1);
-      if(prevBlank && !blank(i+1) && isCue(t)){
-        var name = t.charAt(0)==='@' ? t.slice(1).trim() : t;
-        var key = stripCueParen(name).toUpperCase();
-        if(key && !cast[key]){ cast[key]=1; castCount++; }
-        html.push('<div class="sp-character">'+inline(name)+'</div>');
-        // consume the dialogue block
-        var j = i+1;
-        while(j < lines.length && lines[j].trim() !== ''){
-          var d = lines[j].trim();
-          if(/^\(.*\)$/.test(d)) html.push('<div class="sp-paren">'+inline(d)+'</div>');
-          else html.push('<div class="sp-dialogue">'+inline(d)+'</div>');
+      if(isTransitionText(t)){
+        var tt=(t.charAt(0)==='>'? t.slice(1).trim():t).toUpperCase();
+        blocks.push({t:'Transition', a:'', runs:[{s:tt, st:''}]});
+        continue;
+      }
+      var prevBlank=(i===0)||blank(i-1);
+      if(prevBlank && !blank(i+1) && isCueText(t)){
+        var name=(t.charAt(0)==='@'? t.slice(1).trim():t).toUpperCase();
+        blocks.push({t:'Character', a:'', runs:[{s:name, st:''}]});
+        var j=i+1, dbuf=[];
+        while(j<lines.length && lines[j].trim()!==''){
+          var d=lines[j].trim();
+          if(/^\(.*\)$/.test(d)){
+            if(dbuf.length){ pushJoined('Dialogue', dbuf); dbuf=[]; }
+            blocks.push({t:'Parenthetical', a:'', runs:inlineRuns(d)});
+          } else dbuf.push(d);
           j++;
         }
-        i = j;
+        if(dbuf.length) pushJoined('Dialogue', dbuf);
+        i=j;
         continue;
       }
-      // action (gather consecutive non-blank action lines into one block)
-      var buf=[raw.replace(/^!/,'')];
-      var k=i+1;
+      var buf=[t.replace(/^!/,'')], k=i+1;
       while(k<lines.length && lines[k].trim()!=='' &&
-            !isScene(lines[k].trim()) && !isTransition(lines[k].trim()) &&
-            !( blank(k-1) && !blank(k+1) && isCue(lines[k].trim()) )){
-        buf.push(lines[k].replace(/^!/,'')); k++;
+            !isSceneText(lines[k].trim()) && !isTransitionText(lines[k].trim()) &&
+            !( blank(k-1) && !blank(k+1) && isCueText(lines[k].trim()) )){
+        buf.push(lines[k].replace(/^!/,'').trim()); k++;
       }
       i=k-1;
-      html.push('<div class="sp-action">'+buf.map(inline).join('<br>')+'</div>');
+      pushJoined('Action', buf);
     }
-
-    var body = html.join('');
-    if(!body.trim()) body = '<div class="sp-empty">Your formatted script will appear here as you write.</div>';
-    stage.innerHTML = body;
-    return { cast: castCount, words: countWords(clean) };
+    return {blocks:blocks, title:tp.title||''};
   }
 
-  function countWords(s){
-    // drop title-page keys before counting
-    var body = s.replace(/^([A-Za-z][A-Za-z ]*:.*\n?)+\n/,'');
-    var m = body.replace(/[()\[\]*_>.<]/g,' ').match(/[A-Za-z0-9'’-]+/g);
-    return m ? m.length : 0;
-  }
-
-  /* ---------- Clean up (rule-based normaliser) ---------- */
-  function cleanup(src){
-    var lines = src.replace(/\r\n?/g,'\n').split('\n').map(function(l){ return l.replace(/\s+$/,''); });
-    // left-trim stray indentation (sketches never use forced indents)
-    lines = lines.map(function(l){ return l.replace(/^[ \t]+/,''); });
-
-    var out=[];
-    for(var i=0;i<lines.length;i++){
-      var t=lines[i];
-      var tr=t.trim();
-      var prevBlank = out.length===0 || out[out.length-1].trim()==='';
-      var nextBlank = (i+1>=lines.length) || lines[i+1].trim()==='';
-
-      if(tr===''){ out.push(''); continue; }
-
-      if(isScene(tr)){
-        if(!prevBlank) out.push('');
-        out.push(tr.charAt(0)==='.'? tr : tr.toUpperCase());
-        continue;
-      }
-      if(isTransition(tr)){
-        if(!prevBlank) out.push('');
-        out.push(tr.charAt(0)==='>'? tr : tr.toUpperCase());
-        continue;
-      }
-      // probable character cue → uppercase it, ensure a blank line before
-      if(prevBlank && !nextBlank && looksLikeCue(tr)){
-        out.push(tr.charAt(0)==='@'? tr.slice(1).trim().toUpperCase() : tr.toUpperCase());
-        continue;
-      }
-      out.push(t);
+  /* ---------- editing mechanics ---------- */
+  function curBlock(){
+    var s=window.getSelection();
+    if(!s || !s.rangeCount) return null;
+    var n=s.anchorNode;
+    if(n===ed){
+      var idx=Math.min(s.anchorOffset, ed.children.length-1);
+      return ed.children[idx]||null;
     }
-    // collapse 3+ blank lines to a single blank line
-    var res=[], blanks=0;
-    for(var q=0;q<out.length;q++){
-      if(out[q].trim()===''){ blanks++; if(blanks<=1) res.push(''); }
-      else { blanks=0; res.push(out[q]); }
+    while(n && n.parentNode!==ed) n=n.parentNode;
+    return (n && n.nodeType===1 && n.classList && n.classList.contains('blk')) ? n : null;
+  }
+  function caretToStart(el){
+    var r=document.createRange();
+    r.selectNodeContents(el);
+    r.collapse(true);
+    var s=window.getSelection();
+    s.removeAllRanges(); s.addRange(r);
+  }
+  function caretToEnd(el){
+    var r=document.createRange();
+    r.selectNodeContents(el);
+    r.collapse(false);
+    var s=window.getSelection();
+    s.removeAllRanges(); s.addRange(r);
+  }
+  function setType(b, t){
+    if(!b || !t) return;
+    b.setAttribute('data-t', t);
+    refreshChips();
+  }
+  function autoTypeOnLeave(b){
+    if(!b) return;
+    var t=b.getAttribute('data-t');
+    if(t!=='Action' && t!=='General') return;
+    var txt=b.textContent.trim();
+    if(!txt) return;
+    if(isSceneText(txt)) setType(b,'Scene Heading');
+    else if(isTransitionText(txt.toUpperCase()) && txt===txt.toUpperCase()) setType(b,'Transition');
+  }
+  function ensureBlocks(){
+    if(!ed.firstChild){
+      ed.innerHTML='<div class="blk" data-t="Scene Heading"><br></div>';
+      return;
     }
-    // trim leading/trailing blanks
-    while(res.length && res[0].trim()==='') res.shift();
-    while(res.length && res[res.length-1].trim()==='') res.pop();
-    return res.join('\n')+'\n';
+    var n=ed.firstChild;
+    while(n){
+      var next=n.nextSibling;
+      if(n.nodeType===1 && n.tagName==='DIV'){
+        if(!n.classList.contains('blk')){
+          n.classList.add('blk');
+          if(!n.getAttribute('data-t')) n.setAttribute('data-t','Action');
+        }
+      } else if(n.nodeType===3 && n.nodeValue.trim()==='' ){
+        n.parentNode.removeChild(n);
+      } else {
+        var d=document.createElement('div');
+        d.className='blk'; d.setAttribute('data-t','Action');
+        n.parentNode.insertBefore(d,n);
+        d.appendChild(n);
+      }
+      n=next;
+    }
   }
-  function looksLikeCue(t){
-    if(isScene(t)||isTransition(t)) return false;
-    if(t.charAt(0)==='@') return true;
-    var core=stripCueParen(t);
-    if(!/[A-Za-z]/.test(core)) return false;
-    if(/[.!?]$/.test(core) && !/\b[A-Z]\.$/.test(core)) return false; // reads like a sentence
-    if(core.length>34) return false;
-    var words=core.split(/\s+/);
-    if(words.length>4) return false;
-    return true;
+  function onEnter(){
+    var b=curBlock();
+    if(!b){ ensureBlocks(); b=ed.firstElementChild; caretToEnd(b); }
+    var t=b.getAttribute('data-t')||'Action';
+    if(!b.textContent.trim()){
+      var to=EMPTY_NEXT[t];
+      if(to && to!==t){ setType(b,to); onChanged(); return; }
+    }
+    var s=window.getSelection();
+    if(!s.rangeCount) return;
+    var r=s.getRangeAt(0);
+    r.deleteContents();
+    var tail=document.createRange();
+    tail.selectNodeContents(b);
+    tail.setStart(r.startContainer, r.startOffset);
+    var frag=tail.extractContents();
+    autoTypeOnLeave(b);
+    var nb=document.createElement('div');
+    nb.className='blk';
+    nb.setAttribute('data-t', NEXT[b.getAttribute('data-t')]||'Action');
+    nb.appendChild(frag);
+    if(!nb.textContent && !nb.querySelector('br')) nb.innerHTML='<br>';
+    if(!b.textContent && !b.querySelector('br')) b.innerHTML='<br>';
+    b.parentNode.insertBefore(nb, b.nextSibling);
+    caretToStart(nb);
+    nb.scrollIntoView({block:'nearest'});
+    onChanged();
   }
-
-  /* ---------- stats / persistence ---------- */
-  var stW=document.getElementById('stWords'),stC=document.getElementById('stCast'),
-      stP=document.getElementById('stPages'),stM=document.getElementById('stMin'),
-      saveTxt=document.getElementById('saveTxt'),saveDot=document.getElementById('saveDot');
-  var saveT;
-  function update(){
-    var src=editor.value;
-    var r=render(src);
-    stW.textContent=r.words;
-    stC.textContent=r.cast;
-    var pages = r.words? Math.max(1,Math.round(r.words/190)) : 0;
-    stP.textContent=pages; stM.textContent=pages;
-    saveTxt.textContent='Saving…'; saveDot.style.background='var(--warn)';
-    clearTimeout(saveT);
-    saveT=setTimeout(function(){
-      try{ localStorage.setItem(KEY,src); }catch(e){}
-      saveTxt.textContent='Saved locally'; saveDot.style.background='var(--good)';
-    },500);
-  }
-  editor.addEventListener('input',update);
-
-  /* scroll sync (proportional, draft -> stage) */
-  var scroll=document.getElementById('stageScroll');
-  editor.addEventListener('scroll',function(){
-    var max=editor.scrollHeight-editor.clientHeight;
-    if(max<=0) return;
-    var r=editor.scrollTop/max;
-    scroll.scrollTop=r*(scroll.scrollHeight-scroll.clientHeight);
+  var HAS_BI = ('onbeforeinput' in ed);
+  ed.addEventListener('beforeinput', function(e){
+    if(e.inputType==='insertParagraph'){ e.preventDefault(); onEnter(); }
+    else if(e.inputType==='historyUndo'){ e.preventDefault(); undo(); }
+    else if(e.inputType==='historyRedo'){ e.preventDefault(); redo(); }
+  });
+  ed.addEventListener('keydown', function(e){
+    if(e.key==='Tab'){
+      e.preventDefault();
+      var b=curBlock(); if(!b) return;
+      var i=TYPES.indexOf(b.getAttribute('data-t'));
+      if(i<0) i=1;
+      setType(b, TYPES[(i + (e.shiftKey? TYPES.length-1 : 1)) % TYPES.length]);
+      onChanged();
+    } else if((e.ctrlKey||e.metaKey) && !e.altKey && e.key>='1' && e.key<='6'){
+      e.preventDefault();
+      var bb=curBlock(); if(!bb) return;
+      setType(bb, TYPES[e.key-1]);
+      onChanged();
+    } else if((e.ctrlKey||e.metaKey) && (e.key==='z'||e.key==='Z')){
+      e.preventDefault();
+      if(e.shiftKey) redo(); else undo();
+    } else if((e.ctrlKey||e.metaKey) && (e.key==='y'||e.key==='Y')){
+      e.preventDefault(); redo();
+    } else if(!HAS_BI && e.key==='Enter'){
+      e.preventDefault(); onEnter();
+    }
+  });
+  ed.addEventListener('paste', function(e){
+    e.preventDefault();
+    var cd=e.clipboardData || window.clipboardData;
+    var text=cd ? cd.getData('text/plain') : '';
+    if(!text) return;
+    var lines=text.replace(/\r\n?/g,'\n').split('\n');
+    if(lines.length===1){
+      document.execCommand('insertText', false, text);
+      onChanged();
+      return;
+    }
+    // multi-line paste: auto-detect script elements
+    var b=curBlock();
+    var imp=importText(text);
+    if(!imp.blocks.length){ return; }
+    var frag=document.createDocumentFragment();
+    var lastEl=null;
+    for(var i=0;i<imp.blocks.length;i++){
+      var blk=imp.blocks[i], div=document.createElement('div');
+      div.className='blk';
+      div.setAttribute('data-t', blk.t);
+      if(blk.a) div.setAttribute('data-a','Center');
+      var inner='';
+      for(var j=0;j<blk.runs.length;j++) inner+=runHtml(blk.runs[j]);
+      div.innerHTML=inner||'<br>';
+      frag.appendChild(div);
+      lastEl=div;
+    }
+    if(b && !b.textContent.trim()){
+      ed.replaceChild(frag, b);
+    } else if(b){
+      ed.insertBefore(frag, b.nextSibling);
+    } else {
+      ed.appendChild(frag);
+    }
+    if(lastEl) caretToEnd(lastEl);
+    showToast('Pasted '+imp.blocks.length+' formatted elements.');
+    onChanged();
+  });
+  ed.addEventListener('input', function(){
+    ensureBlocks();
+    onChanged();
+  });
+  // clicking the desk below a short page puts the caret at the end
+  document.getElementById('sheet').addEventListener('mousedown', function(e){
+    if(e.target!==this) return;
+    e.preventDefault();
+    ed.focus();
+    if(ed.lastElementChild) caretToEnd(ed.lastElementChild);
   });
 
+  /* ---------- undo / redo (snapshot-based) ---------- */
+  var hist=[], hpos=-1, histT=null;
+  function pushState(){
+    var html=ed.innerHTML;
+    if(hpos>=0 && hist[hpos]===html) return;
+    hist=hist.slice(0, hpos+1);
+    hist.push(html);
+    if(hist.length>80) hist.shift();
+    hpos=hist.length-1;
+  }
+  function applyState(html){
+    ed.innerHTML=html;
+    ensureBlocks();
+    if(ed.lastElementChild) caretToEnd(ed.lastElementChild);
+    afterChange();
+  }
+  function undo(){ if(hpos>0){ hpos--; applyState(hist[hpos]); } }
+  function redo(){ if(hpos<hist.length-1){ hpos++; applyState(hist[hpos]); } }
+
+  /* ---------- chips ---------- */
+  var chipsEl=document.getElementById('chips');
+  var chipBtns={};
+  function makeChip(label, title, fn, cls){
+    var b=document.createElement('button');
+    b.textContent=label;
+    b.title=title;
+    b.tabIndex=-1;
+    if(cls) b.className=cls;
+    b.addEventListener('mousedown', function(e){ e.preventDefault(); });
+    b.addEventListener('click', function(){ fn(); ed.focus(); });
+    chipsEl.appendChild(b);
+    return b;
+  }
+  TYPES.forEach(function(t, i){
+    chipBtns[t]=makeChip(SHORT[t], t+' (Ctrl+'+(i+1)+', Tab cycles)', function(){
+      var b=curBlock();
+      if(!b){ b=ed.lastElementChild; if(b) caretToEnd(b); }
+      if(!b) return;
+      setType(b, t);
+      onChanged();
+    });
+    chipBtns[t].setAttribute('aria-pressed','false');
+  });
+  var grow=document.createElement('span'); grow.className='grow'; chipsEl.appendChild(grow);
+  makeChip('B','Bold', function(){ document.execCommand('bold'); onChanged(); }, 'fmt');
+  var ic=makeChip('I','Italic', function(){ document.execCommand('italic'); onChanged(); }, 'fmt');
+  ic.innerHTML='<i>I</i>';
+  var uc=makeChip('U','Underline', function(){ document.execCommand('underline'); onChanged(); }, 'fmt');
+  uc.innerHTML='<u>U</u>';
+  makeChip('↺','Undo', undo, 'fmt');
+  makeChip('↻','Redo', redo, 'fmt');
+
+  var curEl=null;
+  var stType=document.getElementById('stType');
+  function refreshChips(){
+    var b=curBlock();
+    if(curEl && curEl!==b) curEl.classList.remove('cur');
+    if(b){ b.classList.add('cur'); curEl=b; }
+    var t=b ? (b.getAttribute('data-t')||'General') : '';
+    for(var k in chipBtns) chipBtns[k].setAttribute('aria-pressed', k===t ? 'true':'false');
+    stType.textContent = t || '—';
+  }
+  document.addEventListener('selectionchange', function(){
+    var s=window.getSelection();
+    if(s && s.anchorNode && ed.contains(s.anchorNode)) refreshChips();
+  });
+
+  /* ---------- stats / persistence ---------- */
+  var stW=document.getElementById('stWords'), stC=document.getElementById('stCast'),
+      stP=document.getElementById('stPages'),
+      saveTxt=document.getElementById('saveTxt'), saveDot=document.getElementById('saveDot');
+  var WIDTHS={'Scene Heading':61,'Action':61,'Character':38,'Parenthetical':30,'Dialogue':35,'Transition':61,'General':61};
+  function stats(blocks){
+    var words=0, cast={}, castN=0, lineCount=0;
+    for(var i=0;i<blocks.length;i++){
+      var b=blocks[i], txt='';
+      for(var j=0;j<b.runs.length;j++) txt+=b.runs[j].s;
+      var w=txt.match(/[A-Za-z0-9'’-]+/g);
+      if(w && b.t!=='Character' && b.t!=='Transition') words+=w.length;
+      if(b.t==='Character'){
+        var key=stripCueParen(txt).toUpperCase().trim();
+        if(key && !cast[key]){ cast[key]=1; castN++; }
+      }
+      var width=WIDTHS[b.t]||61;
+      var parts=txt.split('\n');
+      var lines=0;
+      for(var p=0;p<parts.length;p++) lines+=Math.max(1, Math.ceil(parts[p].length/width));
+      lineCount+=lines+1;
+    }
+    return {words:words, cast:castN, pages: lineCount? Math.max(1, Math.round(lineCount/55)) : 0};
+  }
+  var saveT=null;
+  function persist(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify({
+        blocks:getBlocks(), origXml:origXml, title:docTitle, name:boundName
+      }));
+    }catch(e){}
+    saveTxt.textContent = NATIVE? 'Draft kept on device':'Saved locally';
+    saveDot.style.background='var(--good)';
+  }
+  function afterChange(){
+    var r=stats(getBlocks());
+    stW.textContent=r.words;
+    stC.textContent=r.cast;
+    stP.textContent=r.pages;
+    refreshChips();
+    saveTxt.textContent='Saving…';
+    saveDot.style.background='var(--warn)';
+    clearTimeout(saveT);
+    saveT=setTimeout(persist, 500);
+  }
+  function onChanged(){
+    if(NATIVE && !dirty){ dirty=true; renderFileChip(); }
+    afterChange();
+    clearTimeout(histT);
+    histT=setTimeout(pushState, 400);
+  }
+
   /* ---------- toast ---------- */
-  var toast=document.getElementById('toast'),toastT;
-  function showToast(msg,actionLabel,actionFn){
+  var toast=document.getElementById('toast'), toastT;
+  function showToast(msg, actionLabel, actionFn){
     toast.innerHTML='';
     toast.appendChild(document.createTextNode(msg));
-    toast.classList.toggle('act',!!actionLabel);
+    toast.classList.toggle('act', !!actionLabel);
     if(actionLabel){
       var b=document.createElement('button');
       b.textContent=actionLabel;
@@ -735,282 +845,127 @@ THE END.
   }
   function hideToast(){ toast.classList.remove('show'); }
 
-  /* ---------- actions ---------- */
-  var undoStack=null;
-  document.getElementById('btnClean').addEventListener('click',function(){
-    undoStack=editor.value;
-    var cleaned=cleanup(editor.value);
-    if(cleaned===editor.value){ showToast('Already clean — nothing to fix.'); return; }
-    editor.value=cleaned; update();
-    showToast('Formatting cleaned up.','Undo',function(){
-      if(undoStack!=null){ editor.value=undoStack; update(); }
-    });
-  });
-
-  document.getElementById('btnCopy').addEventListener('click',function(){
-    var text=editor.value;
-    function ok(){ showToast('Copied. Paste it back to Claude to commit / upload.'); }
-    if(NATIVE && AndroidBridge.copyToClipboard){ AndroidBridge.copyToClipboard(text); ok(); return; }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(ok,fallback);
-    } else fallback();
-    function fallback(){
-      editor.focus(); editor.select();
-      try{ document.execCommand('copy'); ok(); }
-      catch(e){ showToast('Press ⌘/Ctrl+C to copy the selected script.'); }
-    }
-  });
-
+  /* ---------- document management ---------- */
   function slugName(){
-    return ((getTitle()||'sketch').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'sketch');
+    var base=docTitle || (boundName? boundName.replace(/\.[^.]+$/,'') : '');
+    if(!base){
+      var blocks=getBlocks();
+      for(var i=0;i<blocks.length;i++)
+        if(blocks[i].t==='Scene Heading' && blocks[i].runs.length){ base=blocks[i].runs[0].s; break; }
+    }
+    return (String(base||'sketch').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'sketch');
   }
-  document.getElementById('btnDownload').addEventListener('click',function(){
-    var name=slugName();
-    var data=editor.value;
-    if(NATIVE){ AndroidBridge.save(name+'.fountain', data); return; }
-    if(window.claude && window.claude.downloads){
-      window.claude.downloads.save({filename:name+'.txt',data:data}).then(function(){
-        showToast('Saved '+name+'.txt — rename to .fountain.');
-      },function(err){
-        var code=err&&err.code;
-        if(code==='declined') return;
-        showToast('Couldn’t save here. Use “Copy for Claude” instead.');
-      });
-    } else {
-      showToast('Download unavailable here — use “Copy for Claude”.');
+  function hasRealContent(){
+    var t=ed.textContent.trim();
+    return t!=='' && !ed.__isStarter;
+  }
+  function loadDoc(res, opts){
+    renderBlocks(res.blocks);
+    docTitle=res.title||'';
+    origXml=(opts && opts.origXml)||null;
+    ed.__isStarter=!!(opts && opts.starter);
+    hist=[]; hpos=-1; pushState();
+    document.getElementById('sheet').scrollTop=0;
+    afterChange();
+  }
+  function openContent(name, text){
+    var trimmed=text.replace(/^﻿/,'');
+    var head=trimmed.slice(0,200).trimStart();
+    if(head.indexOf('<?xml')===0 || head.indexOf('<FinalDraft')===0){
+      var fdx=parseFdx(trimmed);
+      if(fdx){ loadDoc(fdx, {origXml:trimmed}); return true; }
+      showToast('That XML isn’t a Final Draft file.');
+      return false;
     }
+    loadDoc(importText(trimmed));
+    return true;
+  }
+
+  /* ---------- toolbar actions ---------- */
+  document.getElementById('btnNew').addEventListener('click', function(){
+    if(hasRealContent() && !confirm('Start a new script? The current draft will be replaced.')) return;
+    boundName=''; renderFileChip(); markClean();
+    loadDoc({blocks:[{t:'Scene Heading', a:'', runs:[]}], title:''});
+    showToast('Blank script. INT./EXT. lines become scene headings automatically.');
   });
 
-  document.getElementById('btnPrint').addEventListener('click',function(){
-    // make sure the Stage content is freshly rendered before printing
-    update();
-    if(NATIVE){
-      // generate a true screenplay PDF and save it via the system picker
-      try{
-        if(AndroidBridge.savePdf){
-          AndroidBridge.savePdf(slugName()+'.pdf', btoa(PDF.make(editor.value)));
-          return;
-        }
-      }catch(e){ /* fall back to the system print dialog */ }
-      AndroidBridge.exportPdf(getTitle()||'Sketch');
-      return;
-    }
-    window.print();
-  });
-
-  document.getElementById('btnSaveAs').addEventListener('click',function(){
-    if(!NATIVE) return;
-    AndroidBridge.saveAs(slugName()+'.fountain', editor.value);
-  });
-
-  /* ---------- open a file (device or Drive via the system picker) ---------- */
   var fileInput=document.getElementById('fileInput');
-  document.getElementById('btnOpen').addEventListener('click',function(){
-    if(editor.value.trim() && editor.value!==WELCOME && editor.value!==ONE_NOTE &&
-       !confirm('Opening a file will replace the current draft. Continue?')) return;
+  document.getElementById('btnOpen').addEventListener('click', function(){
+    if(hasRealContent() && !confirm('Opening a file will replace the current draft. Continue?')) return;
     if(NATIVE){ AndroidBridge.openDocument(); return; }
     fileInput.value='';
     fileInput.click();
   });
-  fileInput.addEventListener('change',function(){
+  fileInput.addEventListener('change', function(){
     var f=fileInput.files && fileInput.files[0];
     if(!f) return;
     var reader=new FileReader();
     reader.onload=function(){
-      editor.value=String(reader.result||'');
-      update(); editor.scrollTop=0;
-      showToast('Opened '+f.name+'.');
+      if(openContent(f.name, String(reader.result||''))){
+        if(!docTitle) docTitle=f.name.replace(/\.[^.]+$/,'');
+        showToast('Opened '+f.name+'.');
+      }
     };
     reader.onerror=function(){ showToast('Couldn’t read that file.'); };
     reader.readAsText(f);
   });
 
-  document.getElementById('btnSample').addEventListener('click',function(){
-    if(editor.value.trim() && editor.value!==WELCOME &&
-       !confirm('Replace the current draft with the sample sketch?')) return;
-    editor.value=SAMPLE; update(); editor.scrollTop=0;
-    showToast('Loaded the sample sketch.');
+  document.getElementById('btnSave').addEventListener('click', function(){
+    var data=toFdx();
+    var suggest=slugName()+'.fdx';
+    if(NATIVE){
+      if(boundName && !/\.fdx$/i.test(boundName)){
+        AndroidBridge.saveAs(suggest, data);
+        showToast('Saving a new .fdx copy — '+boundName+' stays as it was.');
+        return;
+      }
+      if(boundName) AndroidBridge.save(suggest, data);
+      else AndroidBridge.saveAs(suggest, data);
+      return;
+    }
+    if(window.claude && window.claude.downloads){
+      window.claude.downloads.save({filename:suggest+'.txt', data:data}).then(function(){
+        showToast('Saved '+suggest+'.txt — remove the .txt and Final Draft opens it.');
+      }, function(err){
+        if(err && err.code==='declined') return;
+        showToast('Couldn’t save here — use “Copy FDX” instead.');
+      });
+    } else {
+      showToast('Download unavailable here — use “Copy FDX”.');
+    }
   });
 
-  function getTitle(){
-    var m=editor.value.match(/^title:\s*(.+)$/im);
-    return m? m[1].trim() : '';
-  }
+  document.getElementById('btnSaveAs').addEventListener('click', function(){
+    if(!NATIVE) return;
+    AndroidBridge.saveAs(slugName()+'.fdx', toFdx());
+  });
 
-  /* ---------- mobile tabs ---------- */
-  var tw=document.getElementById('tabWrite'),ts=document.getElementById('tabStage');
-  tw.addEventListener('click',function(){ app.setAttribute('data-view','write');
-    tw.setAttribute('aria-pressed','true'); ts.setAttribute('aria-pressed','false'); });
-  ts.addEventListener('click',function(){ app.setAttribute('data-view','stage');
-    ts.setAttribute('aria-pressed','true'); tw.setAttribute('aria-pressed','false'); update(); });
+  document.getElementById('btnProof').addEventListener('click', function(){
+    if(curEl){ curEl.classList.remove('cur'); curEl=null; }
+    if(NATIVE){ AndroidBridge.exportPdf(docTitle||'Sketch'); return; }
+    window.print();
+  });
 
-  /* ---------- screenplay PDF generator ---------- */
-  // Courier is a PDF base-14 font: exact fixed-pitch layout with no embedding.
-  // US Letter (612x792pt), 12pt/10cpi, 1.5in left margin, industry indents.
-  var PDF = (function(){
-    var PW=612, PH=792, LH=12, FS=12, CW=7.2;
-    var LEFT=108, RIGHT=540, TOPY=720, BOTY=72, NUMY=756;
-    var X = {scene:108, action:108, dlg:180, paren:223, cue:266};
-    var WRAP = {scene:60, action:60, dlg:35, paren:30, cue:38, center:50};
+  document.getElementById('btnCopy').addEventListener('click', function(){
+    var text=toFdx();
+    function ok(){ showToast('FDX copied. Paste it to Claude to commit / upload.'); }
+    if(NATIVE && AndroidBridge.copyToClipboard){ AndroidBridge.copyToClipboard(text); ok(); return; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } else fallback();
+    function fallback(){ showToast('Copy failed — try Save instead.'); }
+  });
 
-    function plain(s){
-      return s.replace(/\*+/g,'').replace(/_([^_]+)_/g,'$1');
-    }
-    function wrap(t,w){
-      var out=[], words=t.split(/\s+/), line='';
-      for(var i=0;i<words.length;i++){
-        var word=words[i];
-        while(word.length>w){ if(line){out.push(line);line='';} out.push(word.slice(0,w)); word=word.slice(w); }
-        if(!line) line=word;
-        else if((line+' '+word).length<=w) line+=' '+word;
-        else { out.push(line); line=word; }
-      }
-      if(line) out.push(line);
-      return out.length?out:[''];
-    }
-    var WIN = {8212:151,8211:150,8216:145,8217:146,8220:147,8221:148,8230:133,8226:149,8482:153};
-    function enc(s){
-      var out='';
-      for(var i=0;i<s.length;i++){
-        var c=s.charCodeAt(i);
-        if(c===92) out+='\\\\';
-        else if(c===40) out+='\\(';
-        else if(c===41) out+='\\)';
-        else if(c<128) out+=s[i];
-        else{
-          var m = WIN[c] || (c<256?c:63);
-          out += '\\'+('000'+m.toString(8)).slice(-3);
-        }
-      }
-      return out;
-    }
+  var ONE_NOTE = "Title: One Note\nCredit: written by\nAuthor: You\n\nFADE IN:\n\nINT. THE BLUE EMBER - JAZZ CLUB - NIGHT\n\nLow light, red velvet, a haze of smoke and perfume. A trio noodles softly. Candles on every table. At a corner booth, MARCUS and JEN — a first date, two drinks in, leaning close.\n\nJEN\nOkay, confession: I've never been anywhere this... grown-up.\n\nMARCUS\nRight? I feel like I should be sadder about something.\n\nThey laugh. The music resolves. SILK, the bandleader — velvet blazer, a voice like warm bourbon — steps to the mic.\n\nSILK\nLadies and gentlemen... we don't do this often.\n\nThe room hushes. Someone whispers \"no.\" Someone else grips their pearls.\n\nSILK\nTonight, the Blue Ember is honored — humbled — to welcome a man who needs no introduction. But I'll give him one anyway. 'Cause I may never get to again.\n\nMARCUS\n(low, to Jen)\nWho is it?\n\nJEN\n(has no idea, reverent anyway)\nI don't know. But oh my god.\n\nSILK\nSon of the immortal Dizzy Braap... the one, the only... CORNELIUS BRAAP.\n\nThe crowd ERUPTS. Chairs scrape. A man weeps openly. Jen is on her feet before she knows why.\n\nMARCUS\nWho is Dizzy Braap?\n\nNobody answers. From the wings, CORNELIUS BRAAP emerges — sunglasses at night, a long black coat, cradling a bright plastic VUVUZELA like it's a newborn Stradivarius. He sets his feet. Closes his eyes.\n\nCORNELIUS\nBLAAAAAAAAT.\n\nSilence. Then rapture. The crowd exhales as one. Jen clutches her chest.\n\nMARCUS\n...That's it?\n\nJEN\n(tears streaming)\nHe's saying everything.\n\nMARCUS\nHe's saying one thing. Loudly.\n\nSILK\n(into the mic, hushed)\nListen to the restraint. The man could give you a second note. He chooses not to. That is the gift.\n\nCornelius lifts the vuvuzela again. The room leans toward it like a fire.\n\nCORNELIUS\nBLAAAAAAAAT.\n\nA beat. Then — daringly, a hair shorter —\n\nCORNELIUS\nBlat.\n\nThe room GASPS. A woman two tables over faints into a bucket of ice.\n\nMARCUS\n(standing)\nIt's a soccer horn! They come in a bag of ten! For the whole family!\n\nA PATRON at the next table turns, appalled.\n\nPATRON\nIt's about the silence between, philistine.\n\nMARCUS\nThere is no silence between — it is ALL note!\n\nJEN\n(grabbing his sleeve)\nMarcus. Sit down. You're embarrassing the art.\n\nCornelius raises a single gloved hand. The club falls dead quiet. He leans to the mic — intimate, wounded, grand.\n\nCORNELIUS\nMy father gave the world a sound. Every morning drive. Every rock station. Every \"you're listening to K-ROCK.\"\n\nHe lifts the horn like a torch.\n\nCORNELIUS\nTonight... I give it back.\n\nHe plays. It is the sacred, the ancient, the holy —\n\nCORNELIUS\nBRAAAP. Braap. Braap.\n\nThe Blue Ember LOSES ITS MIND. Strangers embrace. Silk drops to one knee. Jen abandons the booth entirely, pushing toward the stage.\n\nMARCUS\n(alone, to no one)\nThat's the airhorn from the radio. That's a station bumper.\n\nCornelius freezes. Slowly, he lowers the sunglasses. He scans the ecstatic crowd... and points, dead-on, at Marcus.\n\nCORNELIUS\nYou.\n\nThe room turns. Marcus goes pale.\n\nCORNELIUS\nYou're the only one not clapping.\n\nMARCUS\nBecause it is one no—\n\nCORNELIUS\n(overcome, a whisper)\n...You get it.\n\nThe crowd gasps — then DETONATES. The loudest ovation yet, every bit of it for Marcus. Jen looks back at him, awestruck, in love all over again. Silk points at him like a preacher. Marcus stands frozen in a spotlight: the most celebrated man in the room, understanding nothing.\n\nCORNELIUS\n(lifting the horn one final time)\nThis one's for the skeptic.\n\nBLACKOUT.\n\nCORNELIUS (O.S.)\nBLAAAAAAAAT.\n\nTHE END.\n";
 
-    function parse(src){
-      var clean = src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\[\[[\s\S]*?\]\]/g,'');
-      var lines = clean.replace(/\r\n?/g,'\n').split('\n');
-      var i=0, tp={}, blocks=[];
-      if(lines.length && /^[A-Za-z][A-Za-z ]*:/.test(lines[0].trim())){
-        while(i<lines.length && lines[i].trim()!==''){
-          var m=lines[i].match(/^([A-Za-z][A-Za-z ]*):\s*(.*)$/);
-          if(!m) break;
-          tp[m[1].trim().toLowerCase()]=m[2].trim(); i++;
-        }
-        while(i<lines.length && lines[i].trim()==='') i++;
-      }
-      function blank(k){ return k>=lines.length || lines[k].trim()===''; }
-      for(; i<lines.length; i++){
-        var t=lines[i].trim();
-        if(t==='') continue;
-        if(isScene(t)){ blocks.push({t:'scene', s:plain(t.charAt(0)==='.'?t.slice(1):t).toUpperCase()}); continue; }
-        if(/^>.*<$/.test(t)){ blocks.push({t:'center', s:plain(t.replace(/^>|<$/g,'').trim())}); continue; }
-        if(isTransition(t)){ blocks.push({t:'trans', s:plain(t.charAt(0)==='>'?t.slice(1).trim():t).toUpperCase()}); continue; }
-        var prevBlank=(i===0)||blank(i-1);
-        if(prevBlank && !blank(i+1) && isCue(t)){
-          var name = t.charAt(0)==='@'? t.slice(1).trim() : t;
-          var grp={t:'cue', s:plain(name).toUpperCase(), parts:[]};
-          var j=i+1;
-          while(j<lines.length && lines[j].trim()!==''){
-            var d=lines[j].trim();
-            grp.parts.push(/^\(.*\)$/.test(d)? {t:'paren', s:plain(d)} : {t:'dlg', s:plain(d)});
-            j++;
-          }
-          blocks.push(grp); i=j; continue;
-        }
-        var buf=[lines[i].replace(/^!/,'').trim()], k=i+1;
-        while(k<lines.length && lines[k].trim()!=='' &&
-              !isScene(lines[k].trim()) && !isTransition(lines[k].trim()) &&
-              !( blank(k-1) && !blank(k+1) && isCue(lines[k].trim()) )){
-          buf.push(lines[k].replace(/^!/,'').trim()); k++;
-        }
-        i=k-1;
-        blocks.push({t:'action', s:plain(buf.join(' '))});
-      }
-      return {tp:tp, blocks:blocks};
-    }
+  document.getElementById('btnSample').addEventListener('click', function(){
+    if(hasRealContent() && !confirm('Replace the current draft with the demo sketch?')) return;
+    boundName=''; renderFileChip(); markClean();
+    loadDoc(importText(ONE_NOTE));
+    showToast('Loaded “One Note”. Tap a line, then a chip below to retag it.');
+  });
 
-    function make(src){
-      var doc=parse(src), pages=[], ops=[], y=TOPY, bodyPage=0;
-      function open(){ ops=[]; y=TOPY; bodyPage++;
-        if(bodyPage>1){ var n=bodyPage+'.'; text(RIGHT-n.length*CW, NUMY, n); } }
-      function close(){ pages.push(ops.join('\n')); }
-      function text(x,ty,s){ ops.push('BT /F1 '+FS+' Tf 1 0 0 1 '+x+' '+ty+' Tm ('+enc(s)+') Tj ET'); }
-      function put(x,s){ if(y<BOTY){ close(); open(); } text(x,y,s); y-=LH; }
-      function vspace(n){ y-=LH*n; }
-      function need(n){ if(y-LH*(n-1) < BOTY){ close(); open(); } }
-
-      // title page (unnumbered)
-      var tp=doc.tp;
-      if(tp.title){
-        ops=[]; y=0;
-        var ty=PH-260;
-        var title=tp.title.toUpperCase();
-        text((PW-title.length*CW)/2, ty, title); ty-=LH*3;
-        var credit=tp.credit||'written by';
-        text((PW-credit.length*CW)/2, ty, credit); ty-=LH*2;
-        if(tp.author){ text((PW-tp.author.length*CW)/2, ty, tp.author); }
-        var date=tp['draft date']||tp.date||'';
-        if(date) text(LEFT, 120, date);
-        pages.push(ops.join('\n'));
-      }
-      open();
-
-      var first=true;
-      for(var b=0;b<doc.blocks.length;b++){
-        var blk=doc.blocks[b], lines, L;
-        if(blk.t==='scene'){
-          if(!first) vspace(2);
-          lines=wrap(blk.s,WRAP.scene); need(lines.length+1);
-          for(L=0;L<lines.length;L++) put(X.scene,lines[L]);
-        } else if(blk.t==='action'){
-          if(!first) vspace(1);
-          lines=wrap(blk.s,WRAP.action);
-          for(L=0;L<lines.length;L++) put(X.action,lines[L]);
-        } else if(blk.t==='trans'){
-          if(!first) vspace(1);
-          need(1); put(RIGHT-blk.s.length*CW, blk.s);
-        } else if(blk.t==='center'){
-          if(!first) vspace(1);
-          lines=wrap(blk.s,WRAP.center);
-          for(L=0;L<lines.length;L++) put(X.action+((RIGHT-X.action)-lines[L].length*CW)/2, lines[L]);
-        } else if(blk.t==='cue'){
-          if(!first) vspace(1);
-          need(3); // keep cue with at least two lines of dialogue
-          put(X.cue, blk.s.slice(0,WRAP.cue));
-          for(var p=0;p<blk.parts.length;p++){
-            var part=blk.parts[p];
-            lines=wrap(part.s, part.t==='paren'?WRAP.paren:WRAP.dlg);
-            for(L=0;L<lines.length;L++) put(part.t==='paren'?X.paren:X.dlg, lines[L]);
-          }
-        }
-        first=false;
-      }
-      close();
-
-      // assemble PDF
-      var objs=[], nPages=pages.length;
-      objs.push('<< /Type /Catalog /Pages 2 0 R >>');
-      var kids=[];
-      for(var pi=0;pi<nPages;pi++) kids.push((4+pi*2)+' 0 R');
-      objs.push('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+nPages+' >>');
-      objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>');
-      for(pi=0;pi<nPages;pi++){
-        objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+(5+pi*2)+' 0 R >>');
-        var st=pages[pi];
-        objs.push('<< /Length '+st.length+' >>\nstream\n'+st+'\nendstream');
-      }
-      var out='%PDF-1.4\n', offs=[];
-      for(var oi=0;oi<objs.length;oi++){
-        offs.push(out.length);
-        out+=(oi+1)+' 0 obj\n'+objs[oi]+'\nendobj\n';
-      }
-      var xref=out.length;
-      out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n';
-      for(oi=0;oi<offs.length;oi++) out+=('0000000000'+offs[oi]).slice(-10)+' 00000 n \n';
-      out+='trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
-      return out;
-    }
-    return {make:make};
-  })();
+  var WELCOME = "INT. WRITERS' ROOM - NIGHT\n\nType right onto this page — it is the script. Press Enter after a character name and you're in dialogue. Enter after dialogue cues the next character.\n\nYOU\nTab cycles what a line is. Or tap a chip below: Scene, Action, Character...\n\nYOU\n(parenthetical)\nStart a line with INT. or EXT. and it becomes a scene heading on its own.\n\nSave writes a real Final Draft .fdx file — it opens straight in Final Draft, formatting intact.\n\nCUT TO:";
 
   /* ---------- native (Android app) integration ---------- */
   function fromB64(s){ try{ return decodeURIComponent(escape(atob(s))); }catch(e){ try{ return atob(s); }catch(e2){ return ''; } } }
@@ -1023,14 +978,14 @@ THE END.
   }
   function setFile(name){ boundName=name||''; renderFileChip(); }
   function markClean(){ dirty=false; renderFileChip(); }
-  if(NATIVE){
-    editor.addEventListener('input',function(){ if(!dirty){ dirty=true; renderFileChip(); } });
-  }
   window.CueCardNative = {
     onFileOpened:function(n,c){
-      editor.value=fromB64(c); update(); editor.scrollTop=0;
-      setFile(fromB64(n)); markClean();
-      showToast('Opened '+boundName+'.');
+      var name=fromB64(n);
+      if(openContent(name, fromB64(c))){
+        if(!docTitle) docTitle=name.replace(/\.[^.]+$/,'');
+        setFile(name); markClean();
+        showToast('Opened '+name+'.');
+      }
     },
     onBound:function(n){
       setFile(fromB64(n));
@@ -1044,19 +999,45 @@ THE END.
     onError:function(m){ showToast(fromB64(m)); }
   };
 
+  /* ---------- test hooks (harmless in production) ---------- */
+  window.CueCardTest={ getBlocks:getBlocks, toFdx:toFdx, parseFdx:parseFdx,
+    importText:importText, loadDoc:loadDoc, openContent:openContent };
+
   /* ---------- boot ---------- */
-  var saved='';
-  try{ saved=localStorage.getItem(KEY)||''; }catch(e){}
-  editor.value = saved || ONE_NOTE;
-  update();
+  var restored=false;
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var st=JSON.parse(raw);
+      if(st && st.blocks && st.blocks.length){
+        renderBlocks(st.blocks);
+        origXml=st.origXml||null;
+        docTitle=st.title||'';
+        if(NATIVE) boundName=st.name||'';
+        restored=true;
+      }
+    }
+  }catch(e){}
+  if(!restored){
+    try{
+      var old=localStorage.getItem(OLDKEY);
+      if(old && old.trim()){
+        loadDoc(importText(old));
+        restored=true;
+        showToast('Your draft was upgraded to Final Draft format.');
+      }
+    }catch(e){}
+  }
+  if(!restored){
+    loadDoc(importText(WELCOME), {starter:true});
+  } else {
+    hist=[]; hpos=-1; pushState();
+    afterChange();
+  }
   if(NATIVE){
-    document.querySelector('#btnDownload .label-txt').textContent='Save';
-    var dl=document.getElementById('btnDownload');
-    dl.title='Save to the current file (or pick where to save — Google Drive or device)';
-    dl.setAttribute('aria-label','Save');
     document.getElementById('btnSaveAs').style.display='';
     document.getElementById('saveTxt').textContent='Draft kept on device';
-    try{ AndroidBridge.restoreLast(saved? 1 : 0); }catch(e){}
+    try{ AndroidBridge.restoreLast(restored? 1 : 0); }catch(e){}
   }
 })();
 </script>
