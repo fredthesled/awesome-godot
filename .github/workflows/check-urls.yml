@@ -17,6 +17,11 @@ jobs:
 
       - name: Check link validity
         uses: lycheeverse/lychee-action@v2.4.0
+        with:
+          # docs/mimic contains citation-heavy research notes; many cited hosts
+          # (news sites, help centers) block automated checkers, so exclude that
+          # path to keep this workflow reliable. Globs mirror the action defaults.
+          args: --exclude-path docs/mimic --verbose --no-progress './**/*.md' './**/*.html' './**/*.rst'
 
       - name: Fail if there were link errors
         run: exit ${{ steps.lc.outputs.exit_code }}
