@@ -162,7 +162,7 @@ From this repo's own list ([README](../../README.md)): [Netfox](https://github.c
 ### (b) Web / Discord Activity build
 
 1. Godot 4.7.1 web export, **thread support OFF** (default), Compatibility renderer.
-2. **Capture in the browser** (`getUserMedia` + `MediaRecorder`, ~24 kbps Opus) via `JavaScriptBridge` — not Godot's audio driver.
+2. **Capture in the browser** (`getUserMedia` + `MediaRecorder`, ~24 kbps Opus) via `JavaScriptBridge` — not Godot's audio driver. (That works on itch/your own site; inside a Discord Activity even the iframe's JS is denied mic access, so there capture happens on the players' phone controller pages.)
 3. Upload from JS with `fetch()`; server transcodes to **Ogg Vorbis mono**; all clients play via `AudioStreamOggVorbis.load_from_buffer()`.
 4. `WebSocketMultiplayerPeer` → small room server (Supabase Realtime / Nakama / hand-rolled Node) for control messages.
 5. In Discord: all traffic must route through Discord's proxy domain (`<app_id>.discordsays.com`) — see [platforms-and-multiplayer.md](platforms-and-multiplayer.md).
@@ -172,7 +172,7 @@ From this repo's own list ([README](../../README.md)): [Netfox](https://github.c
 
 ## Top technical risks
 
-1. **🔴 Mic permission inside a Discord Activity iframe is unverified** — no documentation confirms `getUserMedia` is grantable in Discord's sandboxed iframe. *Test with a 20-line throwaway Activity before writing any Discord-specific game code.* (Full detail in [platforms-and-multiplayer.md](platforms-and-multiplayer.md).)
+1. **🔴 Confirmed: no microphone inside a Discord Activity iframe** — the Activity iframe's permissions policy omits `microphone`, so `getUserMedia` is denied, and the SDK never exposes voice-channel audio ([embedded-app-sdk issue #363](https://github.com/discord/embedded-app-sdk/issues/363)). The companion phone page (players record on their own phones) *is* the Discord architecture — re-verify on current clients before building. (Full detail in [platforms-and-multiplayer.md](platforms-and-multiplayer.md).)
 2. **🔴 Godot's web audio-input stack is bug-ridden** ([#102316](https://github.com/godotengine/godot/issues/102316), [#118599](https://github.com/godotengine/godot/issues/118599), [#118677](https://github.com/godotengine/godot/issues/118677), [#95991](https://github.com/godotengine/godot/issues/95991)) — mitigated entirely by browser-side MediaRecorder capture.
 3. **🟠 Silent failures on oversized multiplayer messages** ([#53924](https://github.com/godotengine/godot/issues/53924), [#84423](https://github.com/godotengine/godot/issues/84423)) — mitigated by the blob rule: clips over HTTP, never over the peer.
 4. **🟠 No native Opus in Godot** — mitigated by server-side transcode to Vorbis (or twovoip if you accept a GDExtension).
